@@ -1379,7 +1379,7 @@
       }
     }
     /* 루나 */
-    var tx = Math.max(0.09, Math.min(0.93, ACT.x + 0.072)), ty = ACT.y - 0.150;
+    var tx = Math.max(0.09, Math.min(0.93, ACT.x + 0.115)), ty = ACT.y - 0.100;
     ACT.luna.x += (tx - ACT.luna.x) * Math.min(1, dt * 3.2);
     ACT.luna.y += (ty - ACT.luna.y) * Math.min(1, dt * 3.2);
     ACT.luna.blink -= dt;
