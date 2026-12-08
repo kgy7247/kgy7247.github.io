@@ -451,6 +451,7 @@
     function down(e) {
       if (!sheetOpen || e.button > 0) return;
       start = { y: e.clientY };
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { }
       sheet.classList.add('dragging');
       window.addEventListener('pointermove', move);
       window.addEventListener('pointerup', up);
@@ -483,7 +484,10 @@
 
   function openSheet() {
     sheetOpen = true;
-    $('sheet').classList.add('open');
+    var sh = $('sheet');
+    sh.classList.remove('dragging');
+    sh.style.transform = '';
+    sh.classList.add('open');
     $('sheet').setAttribute('aria-hidden', 'false');
     var bg = $('sheetBg');
     bg.hidden = false;
@@ -492,7 +496,8 @@
   }
   function closeSheet() {
     sheetOpen = false;
-    $('sheet').classList.remove('open');
+    $('sheet').classList.remove('open', 'dragging');
+    $('sheet').style.transform = '';
     $('sheet').setAttribute('aria-hidden', 'true');
     var bg = $('sheetBg');
     bg.classList.remove('show');
@@ -1057,12 +1062,7 @@
 
   function pumpChoice() {
     if (!pendingChoice) return;
-    if (!$('modal').hidden) {
-      choiceTries++;
-      if (choiceTries < 24) { setTimeout(pumpChoice, 320); return; }
-      pendingChoice = null;
-      return;
-    }
+    if (!$('modal').hidden) { setTimeout(pumpChoice, 420); return; }
     var evt = pendingChoice;
     pendingChoice = null;
     showChoice(evt);
@@ -1499,6 +1499,11 @@
     if (window.innerWidth < 900) closeSheet();
 
     if (rep && rep.seconds > 60) setTimeout(function () { showOffline(rep); }, 900);
+    else if (S.expChoice) {
+      var pendingEvt = null;
+      for (var ei = 0; ei < C.expEvents.length; ei++) if (C.expEvents[ei].id === S.expChoice) pendingEvt = C.expEvents[ei];
+      if (pendingEvt) { S.expChoiceData = pendingEvt; setTimeout(function () { queueChoice(pendingEvt); }, 1200); }
+    }
 
     setTimeout(function () {
       $('boot').classList.add('gone');
