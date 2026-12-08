@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
 
-  var VER = '?v=20261209b';
+  var VER = '?v=20261209c';
 
   var DEF = {
     kai: {
