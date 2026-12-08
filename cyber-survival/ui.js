@@ -165,7 +165,20 @@
     var m = $('modal');
     m.classList.remove('show');
     var seq = ++modalSeq;
-    setTimeout(function () { if (seq === modalSeq) m.hidden = true; }, 200);
+    setTimeout(function () { if (seq === modalSeq) { m.hidden = true; pumpModalQueue(); } }, 200);
+  }
+
+  /* 모달 큐: 결과·챕터 연출이 겹칠 때 서로 덮어쓰지 않게 순서대로 띄운다 */
+  var modalQueue = [];
+  function queueModal(title, body, buttons, opts) {
+    var open = function () { modal(title, body, buttons, opts); };
+    if ($('modal').hidden) open();
+    else modalQueue.push(open);
+  }
+  function pumpModalQueue() {
+    if (!modalQueue.length || !$('modal').hidden) return;
+    var fn = modalQueue.shift();
+    fn();
   }
 
   /* ================= HUD ================= */
@@ -1111,7 +1124,7 @@
     for (var k in e.gained) floatAtRes(k, e.gained[k]);
     if (!firstExpDone) {
       firstExpDone = true;
-      modal('첫 수확', body + '<div class="tiny dim">장비는 [강화] 탭에서 장착할 수 있습니다.</div>',
+      queueModal('첫 수확', body + '<div class="tiny dim">장비는 [강화] 탭에서 장착할 수 있습니다.</div>',
         [{ label: '좋아', cls: 'primary' }]);
     } else {
       var sum = [];
@@ -1141,7 +1154,7 @@
     body += '</div><div class="rewards" style="margin-top:10px">' + ch.goals.map(function (g) {
       return '<span class="reward">' + ico('star') + esc(g.label) + '</span>';
     }).join('') + '</div>';
-    modal(ch.name + ' · ' + ch.title, body, [{ label: '출발', cls: 'primary' }]);
+    queueModal(ch.name + ' · ' + ch.title, body, [{ label: '출발', cls: 'primary' }]);
     A.play('level');
   }
 
@@ -1161,7 +1174,7 @@
     body += '<div class="hr"></div><div class="tiny dim">보상</div><div class="rewards">' + rewardHtml(ch.reward) +
       '<span class="reward">' + ico('star') + 'XP +' + ch.xp + '</span></div>';
     if (next) body += '<div class="tiny" style="color:var(--amber)">다음: ' + next.name + ' · ' + next.title + '</div>';
-    modal(ch.name + ' 완료 — ' + ch.title, body, [{ label: '계속', cls: 'primary' }], { dismissible: false });
+    queueModal(ch.name + ' 완료 — ' + ch.title, body, [{ label: '계속', cls: 'primary' }], { dismissible: false });
     A.play('level');
   }
 
@@ -1176,7 +1189,7 @@
     body += '</div>';
     if (!any) body += '<div class="tiny dim">생산된 자원이 없습니다.</div>';
     body += '<div class="tiny dim">DAY ' + S.day + ' · 체력은 안전선까지 자동 회복되었습니다.</div>';
-    modal('부재 중 정산', body, [{ label: '수령', cls: 'primary' }]);
+    queueModal('부재 중 정산', body, [{ label: '수령', cls: 'primary' }]);
   }
 
   /* ================= 광고 훅 ================= */
