@@ -196,8 +196,8 @@
     $('dayNum').textContent = (S.day < 100 ? ('00' + S.day).slice(-3) : S.day);
     $('lvText').textContent = 'Lv.' + S.kai.lv;
     var ch = K.chapter(S.chap);
-    $('goalChap').textContent = ch ? ch.name : '무한';
-    $('goalChap').title = ch ? (ch.title + ' · ' + ch.place) : '무한 생존';
+    var gc = $('goalChap');
+    if (gc) { gc.textContent = ch ? ch.name : '무한'; gc.title = ch ? (ch.title + ' · ' + ch.place) : '무한 생존'; }
 
     /* 생존 수치 */
     var vmap = { hp: [S.hp, d.hpMax], bat: [S.bat, d.batMax], pur: [S.pur, 100] };
@@ -567,7 +567,7 @@
     html += '</div>';
 
     html += '<div class="statgrid">' +
-      statBox('전체 생산', '×' + d.prodMult.toFixed(2)) +
+      statBox('생산 배율', '×' + d.prodMult.toFixed(2)) +
       statBox('방어력', Math.round(d.def) + '%') +
       statBox('최대 체력', Math.round(d.hpMax)) +
       statBox('최대 전력', Math.round(d.batMax)) +
@@ -1067,7 +1067,7 @@
       }
     }
     /* 루나 */
-    var tx = ACT.x - 0.075, ty = ACT.y - 0.085;
+    var tx = Math.max(0.07, Math.min(0.93, ACT.x + 0.062)), ty = ACT.y - 0.085;
     ACT.luna.x += (tx - ACT.luna.x) * Math.min(1, dt * 3.2);
     ACT.luna.y += (ty - ACT.luna.y) * Math.min(1, dt * 3.2);
     ACT.luna.blink -= dt;

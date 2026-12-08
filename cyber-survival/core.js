@@ -87,7 +87,7 @@
 
   function derived(s) {
     var f = s.fac, sk = s.kai.skill, eq = equipStats(s);
-    var batF = 0.35 + 0.65 * clamp(s.bat / 100, 0, 1);
+    var batF = 0.6 + 0.4 * clamp(s.bat / 100, 0, 1);
     var prodMult = (1 + f.cyber * 0.06) * (1 + s.prestige * 0.25) * (1 + eq.prod / 100) * batF * (s.buff && s.buff.mult ? s.buff.mult : 1);
     var hpMax = Math.round(100 + (s.kai.lv - 1) * 4 + f.cyber * 5 + sk.instinct * 12 + eq.hp);
     var batMax = 100 + f.gen * 8;
@@ -102,9 +102,9 @@
       hpMax: hpMax,
       batMax: batMax,
       def: def,
-      batDrain: Math.max(0.10, 0.32 + 0.02 * (f.drone + f.turret) - f.gen * 0.012),
-      purRate: -(0.16 + s.day * 0.006) * (1 - Math.min(0.55, f.filter * 0.055)),
-      hpDrain: 0.03 - sk.instinct * 0.008,
+      batDrain: Math.max(0.05, 0.075 + 0.004 * (f.drone + f.turret) - f.gen * 0.005),
+      purRate: -(0.11 + s.day * 0.004) * (1 - Math.min(0.55, f.filter * 0.055)),
+      hpDrain: 0.028 - sk.instinct * 0.008,
       eq: eq
     };
   }
@@ -202,7 +202,7 @@
     var d = derived(s);
     if (s.bat >= d.batMax - 0.5) return { ok: false, reason: '전력 최대' };
     s.res.scrap -= 3;
-    var gain = Math.min(d.batMax - s.bat, 20 + s.fac.gen * 1.5);
+    var gain = Math.min(d.batMax - s.bat, 25 + s.fac.gen * 2);
     s.bat += gain;
     emit(ev, 'repair', { bat: Math.round(gain) });
     return { ok: true, bat: gain };
@@ -214,7 +214,7 @@
     if (s.res.scrap < 2 || s.res.cell < 1) return { ok: false, reason: '자원 부족' };
     if (s.pur >= 99.5) return { ok: false, reason: '정화 최대' };
     s.res.scrap -= 2; s.res.cell -= 1;
-    var gain = Math.min(100 - s.pur, 18 + s.fac.filter * 1.5);
+    var gain = Math.min(100 - s.pur, 22 + s.fac.filter * 2);
     s.pur += gain;
     emit(ev, 'purge', { pur: Math.round(gain) });
     return { ok: true, pur: gain };
@@ -498,8 +498,8 @@
     s.bat = clamp(s.bat - d.batDrain * dt, 0, d.batMax);
     s.pur = clamp(s.pur + d.purRate * dt, 0, 100);
     var hpDrain = d.hpDrain;
-    if (s.pur < 50) hpDrain += (50 - s.pur) * 0.0016;
-    if (s.bat < 15) hpDrain += 0.05;
+    if (s.pur < 45) hpDrain += (45 - s.pur) * 0.0018;
+    if (s.bat <= 0) hpDrain += 0.02;
     s.hp -= hpDrain * dt;
     if (s.hp > d.hpMax) s.hp = d.hpMax;
     if (s.hp <= 0) {
