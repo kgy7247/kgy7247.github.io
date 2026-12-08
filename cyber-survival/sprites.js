@@ -3,9 +3,9 @@
   'use strict';
 
   var PAL = {
-    k: '#0a0c12', h: '#2c2643', H: '#4d4169', s: '#eab98f', S: '#b57f5d',
-    c: '#2e4d61', C: '#45708a', y: '#ffb454', g: '#4ff0e0', m: '#93a3b8',
-    M: '#5b6878', b: '#151922', w: '#e8f6ff'
+    k: '#070910', h: '#3a3152', H: '#6b5a90', s: '#f2c9a0', S: '#c08a62',
+    c: '#2b4f66', C: '#4c809c', y: '#ffb454', g: '#5cffe8', m: '#9fb0c4',
+    M: '#5b6878', b: '#242c3c', B: '#4a5872', w: '#e8f6ff'
   };
 
   /* 16 x 24 : 머리 큰 2.5등신 */
@@ -15,10 +15,10 @@
     '....khhhhhhk....',
     '...khHHHHHHhk...',
     '...khhhhhhhhk...',
+    '...khsssssshk...',
+    '...khkgssgkhk...',
     '...kssssssssk...',
-    '...kskgssgksk...',
-    '...kssssssssk...',
-    '...kSssSSssSk...',
+    '...kSssssssSk...',
     '....ksssssk.....',
     '.....kkkkk......',
     '...kkCCCCkk.....',
@@ -33,16 +33,16 @@
   var LEGS = {
     stand: [
       '...kbk..kbk.....',
-      '...kbk..kbk.....',
+      '...kBBk.kBBk....',
       '..kkbk..kbkk....',
       '..kbbk..kbbk....',
       '..kkkk..kkkk....'
     ],
     stride: [
       '...kbk..kbk.....',
-      '..kbbk..kbk.....',
+      '..kBBk..kbk.....',
       '.kkbk....kbk....',
-      '.kbbk....kbbk...',
+      '.kbbk....kBBk...',
       '.kkkk....kkkk...'
     ],
     climbA: [
