@@ -16,6 +16,7 @@
   var firstExpDone = false;
   var lastExpResult = null;
   var bossReady = false;
+  var resetting = false;
 
   /* ================= 유틸 ================= */
   function fmt(n) {
@@ -51,6 +52,7 @@
 
   /* ================= 저장 ================= */
   function save() {
+    if (resetting) return;
     try {
       S.last = Date.now();
       localStorage.setItem(SAVE_KEY, K.serialize(S));
@@ -956,8 +958,9 @@
           { label: '취소', cls: 'ghost' },
           {
             label: '삭제하고 시작', cls: 'danger', action: function () {
+              resetting = true;
               try { localStorage.removeItem(SAVE_KEY); } catch (e) { }
-              location.reload();
+              setTimeout(function () { location.reload(); }, 60);
             }
           }
         ], { dismissible: false });
