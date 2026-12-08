@@ -36,10 +36,10 @@
   var TORDER = ['gatling', 'laser', 'emp', 'missile'];
 
   var ENEMY = {
-    drone: { hp: 22, speed: 46, reward: 7, dmg: 4, spr: 'enemy_drone', rad: 15, sprK: 1.0, name: '정찰 드론' },
-    runner: { hp: 27, speed: 74, reward: 9, dmg: 6, spr: 'enemy_runner', rad: 15, sprK: 0.95, name: '자폭 러너' },
-    mech: { hp: 115, speed: 30, reward: 20, dmg: 11, spr: 'enemy_mech', rad: 21, sprK: 1.0, name: '중장갑 메카' },
-    boss: { hp: 1250, speed: 18, reward: 150, dmg: 26, spr: 'enemy_boss', rad: 32, sprK: 1.25, name: '보스 워커' }
+    drone: { hp: 38, speed: 42, reward: 7, dmg: 4, spr: 'enemy_drone', rad: 15, sprK: 1.0, name: '정찰 드론' },
+    runner: { hp: 44, speed: 66, reward: 9, dmg: 6, spr: 'enemy_runner', rad: 15, sprK: 0.95, name: '자폭 러너' },
+    mech: { hp: 190, speed: 27, reward: 22, dmg: 11, spr: 'enemy_mech', rad: 21, sprK: 1.0, name: '중장갑 메카' },
+    boss: { hp: 2000, speed: 16, reward: 160, dmg: 30, spr: 'enemy_boss', rad: 32, sprK: 1.25, name: '보스 워커' }
   };
 
   /* 슬롯 좌표: 배경 이미지 기준 비율 (u, v) */
@@ -49,7 +49,7 @@
   ];
   /* 적 이동 경로: 상단 차도 → 벙커 게이트 */
   var PATH = [
-    [0.618, -0.06], [0.602, 0.035], [0.586, 0.135], [0.566, 0.255],
+    [0.618, -0.03], [0.602, 0.035], [0.586, 0.135], [0.566, 0.255],
     [0.546, 0.375], [0.526, 0.495], [0.512, 0.575], [0.500, 0.640]
   ];
 
@@ -717,28 +717,28 @@
   function buildWave(n) {
     var hpMul = Math.pow(1.155, n - 1) * (1 + Math.max(0, n - 10) * 0.035);
     var list = [];
-    var drones = 5 + Math.round(n * 1.35);
-    var runners = n >= 3 ? Math.round((n - 2) * 0.85) : 0;
-    var mechs = n >= 4 ? Math.round((n - 3) * 0.55) : 0;
+    var drones = 6 + Math.round(n * 1.5);
+    var runners = n >= 3 ? Math.round((n - 2) * 0.9) : 0;
+    var mechs = n >= 4 ? Math.round((n - 3) * 0.7) : 0;
     var i;
     for (i = 0; i < drones; i++) list.push('drone');
     for (i = 0; i < runners; i++) list.push('runner');
     for (i = 0; i < mechs; i++) list.push('mech');
-    /* 섞기 (러너·메카를 뒤쪽 2/3에 분산) */
+    /* 섞기 */
     for (i = list.length - 1; i > 0; i--) {
       if (Math.random() < 0.16) continue;
       var j = Math.floor(Math.random() * (i + 1));
       var t = list[i]; list[i] = list[j]; list[j] = t;
     }
     var isBoss = n % 5 === 0;
-    var interval = Math.max(0.44, 1.35 - n * 0.055);
+    var interval = Math.max(0.42, 0.98 - n * 0.032);
     var q = [], at = 0;
     for (i = 0; i < list.length; i++) {
       q.push({ type: list[i], at: at, hp: hpMul });
       at += interval * rand(0.82, 1.18);
     }
     if (isBoss) {
-      q.push({ type: 'boss', at: at + 1.4, hp: Math.pow(1.15, n - 1) });
+      q.push({ type: 'boss', at: at + 1.4, hp: Math.pow(1.12, n - 1) });
       at += 1.4;
     }
     G.queue = q;
