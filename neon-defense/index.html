@@ -11,7 +11,7 @@
 <title>네온 벙커 디펜스</title>
 <link rel="icon" href="assets/icon.png">
 <link rel="apple-touch-icon" href="assets/icon.png">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <script>
 window.addEventListener('error', function (e) {
   var b = document.getElementById('errbox');
@@ -53,6 +53,10 @@ window.addEventListener('error', function (e) {
     </div>
 
     <div class="hint" id="hint">빈 슬롯을 탭해 터렛을 배치하세요</div>
+    <div class="guide" id="guide" hidden>
+      <div class="guide-bubble">여기를 눌러<br>첫 터렛을 배치하세요!</div>
+      <div class="guide-arrow">▼</div>
+    </div>
     <div class="toast" id="toast"></div>
   </main>
 
@@ -165,8 +169,8 @@ window.addEventListener('error', function (e) {
   </defs>
 </svg>
 
-<script src="audio.js?v=2"></script>
-<script src="game.js?v=2"></script>
+<script src="audio.js?v=3"></script>
+<script src="game.js?v=3"></script>
 <div id="errbox" hidden></div>
 </body>
 </html>

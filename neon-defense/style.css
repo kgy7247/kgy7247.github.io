@@ -147,6 +147,32 @@ body {
 @keyframes hintFloat { 50% { transform: translate(-50%, -3px); opacity: .8; } }
 .hint.gone { display: none; }
 
+/* 첫 배치 가이드 */
+.guide {
+  position: absolute; z-index: 6; transform: translate(-50%, -100%);
+  display: flex; flex-direction: column; align-items: center;
+  pointer-events: none; animation: guideIn .3s ease-out;
+}
+@keyframes guideIn { from { opacity: 0; transform: translate(-50%, -92%); } }
+.guide-bubble {
+  padding: 6px 10px; font-size: 10px; line-height: 1.45; text-align: center;
+  color: #eafcff; white-space: nowrap;
+  background: rgba(10, 24, 40, .95);
+  border: 1px solid var(--cyan);
+  box-shadow: 0 0 18px rgba(67, 232, 255, .35);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+.guide-bubble b { color: var(--cyan); }
+.guide-arrow {
+  font-size: 14px; color: var(--cyan); line-height: 1;
+  text-shadow: 0 0 10px rgba(67, 232, 255, .9);
+  animation: guideBounce .8s ease-in-out infinite;
+}
+@keyframes guideBounce {
+  0%, 100% { transform: translateY(0); opacity: .85; }
+  50% { transform: translateY(5px); opacity: 1; }
+}
+
 .toast {
   position: absolute; left: 50%; top: 18px; transform: translate(-50%, -8px);
   z-index: 7; padding: 6px 12px; font-size: 11px; color: #fff;

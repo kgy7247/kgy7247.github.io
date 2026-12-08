@@ -16,6 +16,12 @@
       A.master.gain.value = A.muted ? 0 : 0.7;
       A.master.connect(A.ctx.destination);
 
+      /* 음악 전용 버스 — 보이스 재생 시 더킹, 보스전 시 볼륨 상승 */
+      A.musicBus = A.ctx.createGain();
+      A.musicBus.gain.value = 0.85;
+      A.musicBus.connect(A.master);
+      A.bossMode = false;
+
       A.delay = A.ctx.createDelay();
       A.delay.delayTime.value = 0.23;
       var fb = A.ctx.createGain(); fb.gain.value = 0.24;
@@ -39,7 +45,28 @@
   A.setMuted = function (m) {
     A.muted = !!m;
     if (A.master) A.master.gain.value = A.muted ? 0 : 0.7;
-    if (A.muted) A.stopMusic(); else if (A.ctx) A.startMusic();
+    if (A.muted) A.stopMusic(); else if (A.ctx) { A.startMusic(); A.setBossMode(A.bossMode); }
+  };
+
+  /* 보이스가 나오는 동안 BGM을 낮춘다 */
+  A.duckMusic = function (sec) {
+    if (!A.ctx || !A.musicBus || A.muted) return;
+    var t = A.ctx.currentTime, g = A.musicBus.gain;
+    var target = A.bossMode ? 1.0 : 0.85;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(Math.max(0.02, g.value), t);
+    g.linearRampToValueAtTime(0.14, t + 0.08);
+    g.linearRampToValueAtTime(target, t + Math.max(1.2, sec || 2.4));
+  };
+
+  /* 일반 웨이브 ↔ 보스 웨이브 분위기 전환 */
+  A.setBossMode = function (on) {
+    A.bossMode = !!on;
+    if (!A.ctx || !A.musicBus) return;
+    var t = A.ctx.currentTime, g = A.musicBus.gain;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(Math.max(0.02, g.value), t);
+    g.linearRampToValueAtTime(A.bossMode ? 1.0 : 0.85, t + 0.6);
   };
 
   function tone(freq, dur, type, gain, lpf, when, attack) {
@@ -148,7 +175,7 @@
           bg.gain.setValueAtTime(0.0001, t);
           bg.gain.linearRampToValueAtTime(0.14, t + 0.02);
           bg.gain.exponentialRampToValueAtTime(0.0001, t + beat * 0.95);
-          bo.connect(bf); bf.connect(bg); bg.connect(A.master);
+          bo.connect(bf); bf.connect(bg); bg.connect(A.musicBus);
           bo.start(t); bo.stop(t + beat);
         }
         if (step % 16 >= 8) {
@@ -159,7 +186,7 @@
           ag.gain.setValueAtTime(0.0001, t);
           ag.gain.linearRampToValueAtTime(0.028, t + 0.01);
           ag.gain.exponentialRampToValueAtTime(0.0001, t + beat * 1.5);
-          ao.connect(af); af.connect(ag); ag.connect(A.master); ag.connect(A.delay);
+          ao.connect(af); af.connect(ag); ag.connect(A.musicBus); ag.connect(A.delay);
           ao.start(t); ao.stop(t + beat * 1.7);
         }
         if (step % 8 === 0) {
@@ -171,7 +198,7 @@
             pg.gain.setValueAtTime(0.0001, t);
             pg.gain.linearRampToValueAtTime(0.035, t + 0.4);
             pg.gain.linearRampToValueAtTime(0.0001, t + beat * 7.5);
-            po.connect(pf); pf.connect(pg); pg.connect(A.master);
+            po.connect(pf); pf.connect(pg); pg.connect(A.musicBus);
             po.start(t); po.stop(t + beat * 8);
           }
         }
@@ -182,7 +209,7 @@
           ko.frequency.exponentialRampToValueAtTime(40, t + 0.15);
           kg.gain.setValueAtTime(0.17, t);
           kg.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
-          ko.connect(kg); kg.connect(A.master);
+          ko.connect(kg); kg.connect(A.musicBus);
           ko.start(t); ko.stop(t + 0.22);
         }
         if (step % 4 === 2 && A.noiseBuf) {
@@ -191,8 +218,44 @@
           hf2.type = 'highpass'; hf2.frequency.value = 6500;
           hg.gain.setValueAtTime(0.018, t);
           hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-          hs.connect(hf2); hf2.connect(hg); hg.connect(A.master);
+          hs.connect(hf2); hf2.connect(hg); hg.connect(A.musicBus);
           hs.start(t); hs.stop(t + 0.06);
+        }
+
+        /* 보스 모드 — 서브 베이스와 긴장감 있는 고음 스팅 추가 */
+        if (A.bossMode) {
+          var bossStep = step % 16;
+          if (bossStep % 2 === 0) {
+            var so = A.ctx.createOscillator(), sg = A.ctx.createGain(), sf = A.ctx.createBiquadFilter();
+            sf.type = 'lowpass'; sf.frequency.value = 900;
+            so.type = 'sawtooth'; so.frequency.value = N.A2;
+            sg.gain.setValueAtTime(0.0001, t);
+            sg.gain.linearRampToValueAtTime(0.05, t + 0.01);
+            sg.gain.exponentialRampToValueAtTime(0.0001, t + beat * 0.8);
+            so.connect(sf); sf.connect(sg); sg.connect(A.musicBus);
+            so.start(t); so.stop(t + beat);
+          }
+          if (bossStep === 0 || bossStep === 8) {
+            var eo = A.ctx.createOscillator(), eg = A.ctx.createGain(), ef = A.ctx.createBiquadFilter();
+            ef.type = 'bandpass'; ef.frequency.value = 1800; ef.Q.value = 2;
+            eo.type = 'square';
+            eo.frequency.setValueAtTime(N.E5, t);
+            eo.frequency.exponentialRampToValueAtTime(N.E4, t + beat * 2);
+            eg.gain.setValueAtTime(0.0001, t);
+            eg.gain.linearRampToValueAtTime(0.035, t + 0.04);
+            eg.gain.exponentialRampToValueAtTime(0.0001, t + beat * 2);
+            eo.connect(ef); ef.connect(eg); eg.connect(A.musicBus); eg.connect(A.delay);
+            eo.start(t); eo.stop(t + beat * 2.1);
+          }
+          if (step % 8 === 4 && A.noiseBuf) {
+            var sn = A.ctx.createBufferSource(); sn.buffer = A.noiseBuf;
+            var sng = A.ctx.createGain(), snf = A.ctx.createBiquadFilter();
+            snf.type = 'bandpass'; snf.frequency.value = 3200; snf.Q.value = 0.8;
+            sng.gain.setValueAtTime(0.05, t);
+            sng.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+            sn.connect(snf); snf.connect(sng); sng.connect(A.musicBus);
+            sn.start(t); sn.stop(t + 0.2);
+          }
         }
         step++; next += beat;
       }

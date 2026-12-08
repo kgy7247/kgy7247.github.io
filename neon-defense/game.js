@@ -83,7 +83,7 @@
   var btnWave = $('btnWave'), btnSpeed = $('btnSpeed'), btnIon = $('btnIon'), btnMute = $('btnMute');
   var elWaveBtnLabel = $('waveBtnLabel'), elWaveBtnTimer = $('waveBtnTimer');
   var elIonRing = $('ionRing'), elIonLabel = $('ionLabel');
-  var hintEl = $('hint'), toastEl = $('toast');
+  var hintEl = $('hint'), toastEl = $('toast'), guideEl = $('guide');
   var radioEl = $('radio'), radioText = $('radioText');
   var sheet = $('sheet'), sheetBg = $('sheetBg'), sheetBody = $('sheetBody');
   var sheetTitle = $('sheetTitle'), sheetSub = $('sheetSub');
@@ -129,6 +129,68 @@
 
     buildPath();
     slotXY = SLOTS.map(function (s) { return { x: bgX + s[0] * bgW, y: bgY + s[1] * bgH }; });
+
+    /* 네온 비와 안개 */
+    if (G) {
+      G.rain = [];
+      var rc = Math.round(42 * (W / 390));
+      for (var i = 0; i < rc; i++) {
+        G.rain.push({
+          x: rand(0, W), y: rand(0, H), l: rand(7, 17) * k,
+          s: rand(150, 280) * k, a: rand(0.045, 0.15), w: rand(0.6, 1.4) * k
+        });
+      }
+      G.fog = [];
+      for (var f = 0; f < 3; f++) {
+        G.fog.push({
+          x: rand(0, W), y: rand(H * 0.18, H * 0.9),
+          r: rand(80, 150) * k, vx: rand(3, 8) * k * (f % 2 ? 1 : -1), a: rand(0.03, 0.065)
+        });
+      }
+      positionGuide();
+    }
+  }
+
+  function updateWeather(dt) {
+    if (!G) return;
+    for (var i = 0; i < G.rain.length; i++) {
+      var r = G.rain[i];
+      r.y += r.s * dt;
+      r.x -= r.s * 0.22 * dt;
+      if (r.y > H + 10 || r.x < -10) { r.y = rand(-40, -6); r.x = rand(0, W + 20); }
+    }
+    for (var f = 0; f < G.fog.length; f++) {
+      var g = G.fog[f];
+      g.x += g.vx * dt;
+      if (g.x < -g.r) g.x = W + g.r;
+      if (g.x > W + g.r) g.x = -g.r;
+    }
+  }
+
+  function drawFog() {
+    if (!G) return;
+    for (var f = 0; f < G.fog.length; f++) {
+      var g = G.fog[f];
+      var rg = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r);
+      rg.addColorStop(0, 'rgba(120, 170, 220,' + g.a + ')');
+      rg.addColorStop(1, 'rgba(120, 170, 220, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, TAU); ctx.fill();
+    }
+  }
+
+  function drawRain() {
+    if (!G) return;
+    ctx.lineWidth = 1;
+    for (var i = 0; i < G.rain.length; i++) {
+      var r = G.rain[i];
+      ctx.strokeStyle = 'rgba(140, 220, 255,' + r.a + ')';
+      ctx.lineWidth = r.w;
+      ctx.beginPath();
+      ctx.moveTo(r.x, r.y);
+      ctx.lineTo(r.x + r.l * 0.22, r.y - r.l);
+      ctx.stroke();
+    }
   }
 
   function buildPath() {
@@ -180,7 +242,8 @@
       runId: Math.random(),
       shake: 0, flash: 0, gateFlash: 0, gateHue: 0,
       selected: -1, preview: null, boss: null, bossBar: 0,
-      hintSlot: 0, best: 1, overT: 0
+      hintSlot: 0, best: 1, overT: 0,
+      hitstop: 0, lastStop: 0, tutorial: true, rain: [], fog: [], guideShown: false
     };
   }
 
@@ -205,6 +268,7 @@
     if (!G || G.muted) return;
     var a = voicePool[i];
     if (!a) return;
+    if (A && A.duckMusic) A.duckMusic(2.6);
     try { a.currentTime = 0; var p = a.play(); if (p && p.catch) p.catch(function () { }); } catch (e) { }
   }
   function stopVoices() {
@@ -269,6 +333,23 @@
     elCredWrap.classList.add('bump');
   }
 
+  /* 첫 배치 가이드 */
+  function positionGuide() {
+    if (!G || !guideEl || !slotXY[0]) return;
+    var xy = slotXY[0];
+    guideEl.style.left = Math.round(xy.x) + 'px';
+    guideEl.style.top = Math.round(xy.y - 24 * k) + 'px';
+  }
+  function refreshGuide() {
+    if (!G || !guideEl) return;
+    var show = G.tutorial && G.phase === 'prep' && !G.slots.some(function (s) { return s.key; });
+    if (show) {
+      if (guideEl.hidden) { guideEl.hidden = false; positionGuide(); }
+    } else if (!guideEl.hidden) {
+      guideEl.hidden = true;
+    }
+  }
+
   /* ───────── 이펙트 ───────── */
   function addFx(o) { if (G.fx.length < 520) G.fx.push(o); }
   function spark(x, y, n, color, spd, opt) {
@@ -294,6 +375,11 @@
   }
   function shake(v) { G.shake = Math.min(14, G.shake + v); }
   function flash(v) { G.flash = Math.min(1, G.flash + v); }
+  /* 히트스톱: 짧은 시간 게임 시간을 멈춘다 */
+  function hitstop(ms) {
+    if (!G) return;
+    G.hitstop = Math.max(G.hitstop, ms / 1000);
+  }
 
   function explode(x, y, radius, color, isBig) {
     shockRing(x, y, radius * 0.15, radius * 1.15, color, 0.4, isBig ? 4 : 2);
@@ -342,6 +428,7 @@
     A.play('boss');
     say(4);
     shake(6);
+    if (A && A.setBossMode) A.setBossMode(true);
     setHint(null);
   }
 
@@ -367,7 +454,11 @@
       textFx(px + rand(-5, 5) * k, py - e.rad * 0.9, String(Math.round(dmg)),
         crit ? '#ffd84d' : opt.color || '#eafcff', crit ? 13 : 10, crit ? -44 : -30);
     }
-    if (crit) spark(px, py, 4, '#ffd84d', 130);
+    if (crit) {
+      spark(px, py, 4, '#ffd84d', 130);
+      var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      if (now - G.lastStop > 260) { G.lastStop = now; hitstop(35); }
+    }
 
     /* 빙결 */
     if (G.mods.freeze > 0 && Math.random() < G.mods.freeze) {
@@ -405,7 +496,9 @@
       explode(p.x, p.y, 120 * k, '#ff3ea5', true);
       shockRing(p.x, p.y, 10, 200 * k, '#43e8ff', 0.7, 3);
       say(5);
+      hitstop(60); shake(10);
       G.bossBar = 0;
+      if (A) A.setBossMode(false);
       toast('보스 격추!');
     } else {
       spark(p.x, p.y, 9, '#ff9d5c', 180);
@@ -832,6 +925,8 @@
     shockRing(xy.x, xy.y, 4, 34 * k, t.color, 0.35, 2);
     A.play('build');
     closeSheet();
+    G.tutorial = false;
+    refreshGuide();
     bumpCredits();
     updateHud();
     if (G.slots.some(function (x) { return x.key; })) setHint(null);
@@ -918,7 +1013,7 @@
       spark(x, y, 40, '#8ff4ff', 420, { g: 60 });
       var dmg = 190 * G.mods.ionDmg * G.mods.dmg;
       damageArea(x, y, 118 * k, dmg, '#9ff6ff');
-      flash(0.6); shake(13);
+      flash(0.6); shake(13); hitstop(45);
     }, 320);
   }
 
@@ -1065,6 +1160,7 @@
     G.phase = 'prep';
     G.prepT = 14;
     G.prepDur = 14;
+    if (A && A.setBossMode) A.setBossMode(false);
     setHint('빈 슬롯을 탭해 터렛을 배치하세요');
     updateHud();
   }
@@ -1078,6 +1174,7 @@
     say(7);
     A.play('gameover');
     A.stopMusic();
+    if (A && A.setBossMode) A.setBossMode(false);
     flash(0.9); shake(14);
     var reached = Math.max(1, G.wave);
     if (reached > G.best) { G.best = reached; saveBest(reached); }
@@ -1100,6 +1197,7 @@
   function update(dt) {
     if (!G) return;
     G.t += dt;
+    updateWeather(dt);
 
     if (toastT > 0) { toastT -= dt; if (toastT <= 0) toastEl.classList.remove('on'); }
 
@@ -1148,8 +1246,10 @@
         A.play('shieldHit');
         var gp = pathPts[pathPts.length - 1];
         spark(gp.x, gp.y, e.boss ? 30 : 10, '#ff4a5e', 220);
+        shockRing(gp.x, gp.y - 4 * k, 8, 86 * k, '#ff5a6e', 0.45, 3);
+        shockRing(gp.x, gp.y - 4 * k, 4, 52 * k, '#8fe8ff', 0.3, 1.5);
         textFx(gp.x, gp.y - 20 * k, '-' + Math.round(dmg), '#ff6a7a', 12, -46);
-        if (e.boss) { G.bossBar = 0; }
+        if (e.boss) { G.bossBar = 0; if (A) A.setBossMode(false); }
         G.enemies.splice(i, 1);
         if (G.shield <= 0) { G.shield = 0; updateHud(); gameOver(); return; }
         updateHud();
@@ -1162,10 +1262,11 @@
 
     /* 보스 체력바 */
     if (G.boss && (G.boss.dead || G.boss.hp <= 0)) G.boss = null;
-    G.bossBar = G.boss ? clamp(G.boss.hp / G.boss.maxHp, 0, 1) : Math.max(0, G.bossBar - dt * 2);
+      G.bossBar = G.boss ? clamp(G.boss.hp / G.boss.maxHp, 0, 1) : Math.max(0, G.bossBar - dt * 2);
 
     /* 힌트 숨김 */
     if (G.slots.some(function (s) { return s.key; })) hintEl.classList.add('gone');
+    refreshGuide();
 
     /* HUD (0.1초 간격) */
     G._hudT = (G._hudT || 0) + dt;
@@ -1205,6 +1306,7 @@
     ctx.translate(sx, sy);
 
     drawBackground();
+    drawFog();
     drawLane();
     drawGate();
     drawSlots();
@@ -1215,6 +1317,7 @@
     drawEffects();
     drawTexts();
     drawBossBar();
+    drawRain();
 
     ctx.restore();
 
@@ -1674,12 +1777,18 @@
   var last = 0, raf = 0;
   function loop(ts) {
     if (!last) last = ts;
-    var dt = Math.min(0.05, (ts - last) / 1000);
+    var raw = Math.min(0.05, (ts - last) / 1000);
     last = ts;
     if (G) {
-      var steps = G.speed;
-      for (var i = 0; i < steps; i++) update(dt);
-      render();
+      if (G.hitstop > 0) {
+        /* 히트스톱 — 시간을 멈추고 프레임만 유지 */
+        G.hitstop -= raw;
+        render();
+      } else {
+        var steps = G.speed;
+        for (var i = 0; i < steps; i++) update(raw);
+        render();
+      }
     }
     raf = requestAnimationFrame(loop);
   }
