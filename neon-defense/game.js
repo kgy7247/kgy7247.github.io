@@ -1042,7 +1042,10 @@
   titleBlock.addEventListener('click', advance);
   introEl.addEventListener('click', function (e) {
     if (introEl.style.display === 'none') return;
-    if (titleBlock.hidden) advance();
+    if (e.target && e.target.closest && e.target.closest('button')) return;
+    if (e.target && e.target.closest && e.target.closest('#titleBlock')) return;
+    if (!titleBlock.hidden) return;
+    advance();
   });
   btnNext.addEventListener('click', function (e) { e.stopPropagation(); advance(); });
   $('btnSkip').addEventListener('click', function (e) { e.stopPropagation(); A.resume(); finishIntro(); });
