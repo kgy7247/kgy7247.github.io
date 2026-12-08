@@ -312,8 +312,8 @@
     if (G.phase === 'prep') {
       btnWave.classList.remove('disabled');
       elWaveBtnLabel.textContent = '웨이브 시작';
-      elWaveBtnTimer.textContent = String(Math.ceil(G.prepT)).padStart(2, '0');
-      btnWave.classList.toggle('hot', G.prepT <= 4);
+      elWaveBtnTimer.textContent = G.prepT > 0 ? String(Math.ceil(G.prepT)).padStart(2, '0') : 'GO';
+      btnWave.classList.toggle('hot', G.prepT > 0 && G.prepT <= 4);
     } else if (G.phase === 'wave') {
       btnWave.classList.add('disabled');
       elWaveBtnLabel.textContent = '교전 중';
@@ -345,6 +345,7 @@
     var show = G.tutorial && G.phase === 'prep' && !G.slots.some(function (s) { return s.key; });
     if (show) {
       if (guideEl.hidden) { guideEl.hidden = false; positionGuide(); }
+      hintEl.classList.add('gone');
     } else if (!guideEl.hidden) {
       guideEl.hidden = true;
     }
@@ -795,6 +796,7 @@
   function showCards() {
     if (G.phase === 'over') return;
     G.phase = 'cards';
+    closeSheet();
     cardWave.textContent = String(G.wave).padStart(2, '0');
     var picks = drawCards();
     cardsEl.innerHTML = '';
@@ -1158,8 +1160,8 @@
     overModal.hidden = true;
     resize();
     G.phase = 'prep';
-    G.prepT = 14;
-    G.prepDur = 14;
+    G.prepT = 20;
+    G.prepDur = 20;
     if (A && A.setBossMode) A.setBossMode(false);
     setHint('빈 슬롯을 탭해 터렛을 배치하세요');
     updateHud();
@@ -1211,10 +1213,15 @@
     if (G.phase === 'over') { updateEffects(dt); return; }
     if (G.phase === 'cards') { updateEffects(dt); return; }
 
-    /* 준비 카운트다운 */
+    /* 준비 카운트다운 — 시트를 열어둔 동안은 멈춤, 첫 웨이브는 첫 터렛 전까지 대기 */
     if (G.phase === 'prep') {
-      G.prepT -= dt;
-      if (G.prepT <= 0) startWave();
+      if (!sheetOpen && !(G.wave === 0 && !G.slots.some(function (s) { return s.key; }))) {
+        G.prepT -= dt;
+      }
+      if (G.prepT <= 0) {
+        if (G.wave === 0 && !G.slots.some(function (s) { return s.key; })) G.prepT = 0;
+        else startWave();
+      }
     }
 
     /* 스폰 */
