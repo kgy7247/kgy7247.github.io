@@ -773,3 +773,235 @@ body.crit .scene-tint { box-shadow: inset 0 0 130px rgba(255, 60, 48, .4); anima
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001s !important; transition-duration: .001s !important; }
 }
+
+/* ================= 2차 개선: 방 성장 오버레이 ================= */
+.roomfx { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.rfx {
+  position: absolute; border-radius: 5px; overflow: hidden;
+  transition: background .55s ease, box-shadow .55s ease;
+}
+.rfx[data-fac="gen"] { --c: 255, 180, 84; }
+.rfx[data-fac="drone"] { --c: 79, 240, 224; }
+.rfx[data-fac="filter"] { --c: 150, 255, 120; }
+.rfx[data-fac="cyber"] { --c: 176, 123, 255; }
+.rfx[data-fac="turret"] { --c: 255, 90, 168; }
+
+.rfx > i, .rfx > b, .rfx > span { position: absolute; display: block; pointer-events: none; }
+
+/* Lv.0 — 어둡고 꺼진 방 */
+.rfx[data-tier="0"] {
+  background: radial-gradient(72% 62% at 50% 56%, rgba(0, 0, 0, .66), rgba(0, 0, 0, .26) 74%, rgba(0, 0, 0, .04));
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, .5);
+}
+.rfx[data-tier="0"] > i:not(.rg):not(.ov), .rfx[data-tier="0"] > b { opacity: 0; }
+
+/* 빛 웅덩이 · 천장 램프 */
+.rfx .rg {
+  inset: -8%; opacity: 0; transition: opacity .6s ease;
+  background: radial-gradient(56% 52% at 50% 62%, rgba(var(--c), .34), rgba(var(--c), .08) 56%, rgba(var(--c), 0) 78%);
+}
+.rfx[data-tier="1"] .rg { opacity: .5; }
+.rfx[data-tier="2"] .rg { opacity: .85; }
+.rfx[data-tier="3"] .rg { opacity: 1; }
+.rfx .rl {
+  top: 6%; left: 50%; width: 40%; height: 2px; transform: translateX(-50%);
+  background: rgba(var(--c), .9);
+  box-shadow: 0 0 10px rgba(var(--c), .75), 0 0 22px rgba(var(--c), .4);
+  opacity: 0; transition: opacity .45s ease;
+}
+.rfx[data-tier="1"] .rl, .rfx[data-tier="2"] .rl, .rfx[data-tier="3"] .rl { opacity: .9; animation: rlFlicker 4.4s steps(2) infinite; }
+@keyframes rlFlicker { 0%, 90%, 100% { opacity: .9; } 92% { opacity: .4; } 95% { opacity: .95; } }
+
+/* 장비 단계 */
+.rfx > b { opacity: 0; transition: opacity .5s ease; }
+.rfx[data-tier="1"] > .e1 { opacity: .9; }
+.rfx[data-tier="2"] > .e1 { opacity: .95; }
+.rfx[data-tier="2"] > .e2, .rfx[data-tier="2"] > .e3 { opacity: .9; }
+.rfx[data-tier="3"] > .e1, .rfx[data-tier="3"] > .e2,
+.rfx[data-tier="3"] > .e3, .rfx[data-tier="3"] > .e4 { opacity: 1; }
+
+/* 발전기: 회전자 · 배관 */
+.rfx.f-gen .e1 {
+  left: 50%; top: 54%; width: 36%; height: 3px; margin-left: -18%;
+  background: linear-gradient(90deg, rgba(var(--c), 0), rgba(var(--c), .95), rgba(var(--c), 0));
+  box-shadow: 0 0 8px rgba(var(--c), .7);
+  animation: spinBar 2.6s linear infinite;
+}
+.rfx.f-gen .e2 { left: 22%; top: 64%; width: 3px; height: 24%; background: rgba(var(--c), .55); }
+.rfx.f-gen .e3 { left: 74%; top: 58%; width: 3px; height: 30%; background: rgba(var(--c), .45); }
+.rfx.f-gen .e4 { left: 28%; bottom: 10%; width: 44%; height: 2px; background: rgba(var(--c), .85); box-shadow: 0 0 9px rgba(var(--c), .8); }
+@keyframes spinBar { to { transform: rotate(360deg); } }
+
+/* 드론 격납고: 1기 → 2기 → 3기 호버 */
+.rfx.f-drone .e1, .rfx.f-drone .e2, .rfx.f-drone .e3 {
+  width: 9px; height: 6px; background: rgba(var(--c), .92);
+  box-shadow: 0 0 9px rgba(var(--c), .85);
+}
+.rfx.f-drone .e1 { left: 30%; top: 42%; animation: hover1 2.6s ease-in-out infinite; }
+.rfx.f-drone .e2 { left: 60%; top: 54%; animation: hover2 3.1s ease-in-out infinite; }
+.rfx.f-drone .e3 { left: 44%; top: 28%; animation: hover1 3.7s ease-in-out infinite; }
+.rfx.f-drone .e4 { left: 16%; top: 20%; width: 68%; height: 44%; border: 1px dashed rgba(var(--c), .45); border-radius: 4px; }
+@keyframes hover1 { 50% { transform: translate(6px, -7px); } }
+@keyframes hover2 { 50% { transform: translate(-7px, -5px); } }
+
+/* 정수·수경: 수경 식물 → 무성 */
+.rfx.f-filter .e1, .rfx.f-filter .e2, .rfx.f-filter .e3 {
+  bottom: 7%; border-radius: 50% 50% 4px 4px;
+  background: linear-gradient(180deg, rgba(var(--c), .92), rgba(var(--c), .32));
+  box-shadow: 0 0 10px rgba(var(--c), .5);
+  animation: sway 5.4s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+.rfx.f-filter .e1 { left: 22%; width: 13%; height: 22%; }
+.rfx.f-filter .e2 { left: 43%; width: 15%; height: 36%; animation-delay: -1.2s; }
+.rfx.f-filter .e3 { left: 63%; width: 13%; height: 27%; animation-delay: -2.4s; }
+.rfx.f-filter .e4 { inset: 10% 12%; border: 1px solid rgba(var(--c), .45); border-radius: 4px; box-shadow: inset 0 0 18px rgba(var(--c), .3); }
+@keyframes sway { 50% { transform: rotate(2.5deg); } }
+
+/* 개조 랩: 홀로그램 모니터 · 케이블 */
+.rfx.f-cyber .e1 {
+  left: 26%; top: 30%; width: 22%; height: 15%;
+  background: rgba(var(--c), .6); box-shadow: 0 0 11px rgba(var(--c), .75);
+  animation: holo 3.2s steps(3) infinite;
+}
+.rfx.f-cyber .e2 { left: 52%; top: 44%; width: 18%; height: 12%; background: rgba(var(--c), .42); }
+.rfx.f-cyber .e3 { left: 20%; top: 60%; width: 56%; height: 2px; background: rgba(var(--c), .5); }
+.rfx.f-cyber .e4 { left: 12%; top: 14%; width: 72%; height: 58%; border: 1px dashed rgba(var(--c), .45); border-radius: 4px; }
+@keyframes holo { 50% { opacity: .45; } }
+
+/* 옥상 터렛: 조준 스윕 · 총열 */
+.rfx.f-turret .e1 {
+  left: 50%; top: 44%; width: 3px; height: 34%; margin-left: -1.5px;
+  background: rgba(var(--c), .9); box-shadow: 0 0 8px rgba(var(--c), .7);
+  transform-origin: 50% 100%; animation: turretSweep 3.4s ease-in-out infinite;
+}
+.rfx.f-turret .e2 {
+  left: 32%; top: 40%; width: 2px; height: 30%;
+  background: rgba(var(--c), .55); transform-origin: 50% 100%;
+  animation: turretSweep2 4.4s ease-in-out infinite;
+}
+.rfx.f-turret .e3 { left: 44%; top: 26%; width: 12%; height: 16%; background: rgba(var(--c), .95); box-shadow: 0 0 14px rgba(var(--c), .9); }
+.rfx.f-turret .e4 { left: 10%; top: 16%; width: 80%; height: 60%; border: 1px dashed rgba(var(--c), .4); border-radius: 4px; }
+@keyframes turretSweep { 50% { transform: rotate(42deg); } }
+@keyframes turretSweep2 { 50% { transform: rotate(-34deg); } }
+
+/* Lv.8+ 오버드라이브 */
+.rfx .ov { inset: 0; border-radius: 5px; opacity: 0; transition: opacity .6s ease; }
+.rfx[data-tier="3"] .ov {
+  opacity: 1; border: 1px solid rgba(var(--c), .55);
+  box-shadow: 0 0 20px rgba(var(--c), .38), inset 0 0 28px rgba(var(--c), .18);
+  animation: ovPulse 2.8s ease-in-out infinite;
+}
+@keyframes ovPulse { 50% { opacity: .5; } }
+
+/* 단계 라벨 */
+.rfx .rt {
+  right: 3%; bottom: 2%; font-size: 7.5px; letter-spacing: .3px;
+  color: rgba(var(--c), .95); text-shadow: 0 1px 2px #000;
+  opacity: 0; transition: opacity .4s ease;
+}
+.rfx[data-tier="2"] .rt, .rfx[data-tier="3"] .rt { opacity: .8; }
+
+/* ================= 2차 개선: 습격 타이밍 미니게임 ================= */
+.raidmini {
+  position: absolute; z-index: 46; left: 50%; top: 21%; transform: translateX(-50%);
+  width: 250px; max-width: 82%;
+  padding: 8px 10px 9px;
+  background: linear-gradient(180deg, rgba(38, 10, 9, .96), rgba(10, 6, 8, .97));
+  border: 2px solid var(--red); border-radius: 4px;
+  box-shadow: 0 0 30px rgba(255, 60, 48, .45), 0 8px 24px rgba(0, 0, 0, .6);
+  animation: raidminiIn .16s ease;
+}
+@keyframes raidminiIn { from { opacity: 0; transform: translate(-50%, -7px); } }
+.raidmini .rm-h { font-size: 10px; color: #ffd0c8; margin-bottom: 6px; letter-spacing: .2px; }
+.rm-track { position: relative; height: 16px; background: #170b0b; border: 1px solid #5a2320; overflow: hidden; }
+.rm-zone {
+  position: absolute; left: 37%; width: 26%; top: 0; bottom: 0;
+  background: rgba(255, 210, 64, .22);
+  border-left: 1px solid rgba(255, 210, 64, .75);
+  border-right: 1px solid rgba(255, 210, 64, .75);
+  box-shadow: inset 0 0 12px rgba(255, 210, 64, .25);
+}
+.rm-cur { position: absolute; top: -2px; bottom: -2px; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 10px #fff; }
+.rm-foot { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.rm-t { font-size: 11px; color: var(--amber); width: 28px; font-variant-numeric: tabular-nums; }
+.rm-fire {
+  flex: 1; padding: 7px 0; border: 2px solid #ffd79a; border-radius: 3px;
+  background: linear-gradient(180deg, #ffc470, #e0912f); color: #1a1206;
+  font-size: 12px; letter-spacing: .5px; box-shadow: 0 3px 0 #5a3a10;
+}
+.rm-fire:active { transform: translateY(2px); box-shadow: none; }
+
+/* ================= 2차 개선: 선택지 · 임무 · 시너지 ================= */
+.choicewrap { display: grid; gap: 8px; margin-top: 2px; }
+.choicebtn {
+  text-align: left; display: grid; gap: 3px; padding: 9px 10px;
+  border: 2px solid var(--line-2); border-radius: 4px;
+  background: linear-gradient(180deg, #152130, #0b1218);
+}
+.choicebtn .cl { font-size: 12px; color: var(--text); }
+.choicebtn .ch { font-size: 9.5px; color: var(--muted); line-height: 1.45; }
+.choicebtn .cc { font-size: 9px; color: var(--amber); display: inline-flex; align-items: center; gap: 3px; }
+.choicebtn .cc .ico { width: 10px; height: 10px; }
+.choicebtn.high { border-color: #6a2a26; background: linear-gradient(180deg, #2a1412, #120a09); }
+.choicebtn.high .cl { color: #ffb1a8; }
+.choicebtn:active { transform: translateY(1px); }
+
+.mission { border-color: rgba(255, 180, 84, .3); }
+.mislist { display: grid; gap: 7px; margin-top: 7px; }
+.mis { display: grid; grid-template-columns: 22px 1fr auto; gap: 7px; align-items: center; }
+.mis .mi {
+  width: 22px; height: 22px; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 3px; color: var(--cyan); background: #0a1118;
+}
+.mis .mi .ico { width: 12px; height: 12px; }
+.mis .mb { min-width: 0; }
+.mis .mn { font-size: 11px; }
+.mis .md { font-size: 9px; color: var(--dim); }
+.mis .mp { height: 3px; background: #101820; margin-top: 3px; }
+.mis .mp i { display: block; height: 100%; background: var(--cyan); transition: width .3s; }
+.mis.done .mn { color: var(--green); }
+.mis.done .mp i { background: var(--green); }
+.mis.claimed { opacity: .55; }
+.mis .mr .btn.sm { padding: 4px 8px; font-size: 10px; }
+
+.synlist { display: grid; gap: 4px; margin-top: 6px; }
+.syn { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; color: var(--muted); }
+.syn .syv { color: var(--cyan); font-variant-numeric: tabular-nums; }
+
+.actgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.actgrid .btn { padding: 7px 6px; font-size: 11px; }
+
+.sheet-grip, .sheet-head { touch-action: none; }
+.sheet.dragging { transition: none; }
+
+/* ================= 2차 개선: 작은 화면 마감 ================= */
+@media (max-height: 700px) {
+  .goalbar { top: 58px; }
+  .vitals { padding: 4px 8px; gap: 2px; }
+  .vital { grid-template-columns: 12px 1fr 66px; }
+  .tabs { height: 46px; }
+  .tab .ico { width: 15px; height: 15px; }
+  .roomtag { font-size: 8.5px; padding: 1px 4px; }
+  .roomtag .lv { font-size: 8.5px; }
+  .adbtns { transform: translateY(-50%) scale(.88); }
+  .rfx .rt { display: none; }
+  .raidmini { top: 18%; }
+}
+@media (max-height: 640px) {
+  .goalbar { top: 51px; padding: 3px 8px; }
+  .goalbar-t { font-size: 10.5px; }
+  .idcard { padding: 3px 8px 3px 3px; }
+  .idcard .portrait { width: 30px; height: 30px; }
+  .idtext b { font-size: 11px; }
+  .vitals { padding: 3px 7px; }
+  .bar { height: 6px; }
+  .res { padding: 3px 5px; }
+  .res .v { font-size: 10.5px; }
+  .res .r { font-size: 7.5px; }
+  .tabs { height: 42px; }
+  .tab b { font-size: 9px; }
+  .adbtn { width: 40px; }
+  .rfx .rl { height: 1.5px; }
+  .raidmini { top: 15%; }
+}

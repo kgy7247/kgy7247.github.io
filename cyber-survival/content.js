@@ -117,7 +117,7 @@
     zones: [
       {
         id: 'mart', name: '붕괴한 편의점', sub: 'B2 · 식량과 생활용품', icon: 'mart',
-        dur: 15, unlockChapter: 1, tier: 1, hp: [0, 0],
+        dur: 15, unlockChapter: 1, tier: 1, hp: [0, 0], rationCost: 0,
         loot: { scrap: [8, 16], ration: [1, 2], cell: [0, 2] },
         xp: 10, itemChance: 0.18,
         events: [
@@ -129,7 +129,7 @@
       },
       {
         id: 'street', name: '네온 사거리', sub: '교차로 · 신호의 근원', icon: 'street',
-        dur: 30, unlockChapter: 2, tier: 2, hp: [0, 3],
+        dur: 30, unlockChapter: 2, tier: 2, hp: [0, 3], rationCost: 1,
         loot: { scrap: [20, 34], cell: [6, 12], ration: [1, 2], chip: [0, 1] }, chance: { chip: 0.28 },
         xp: 22, itemChance: 0.30,
         events: [
@@ -141,7 +141,7 @@
       },
       {
         id: 'mech', name: '격추된 메카 잔해', sub: '가르간투아 · 블랙박스', icon: 'mech',
-        dur: 60, unlockChapter: 3, tier: 3, hp: [5, 12],
+        dur: 60, unlockChapter: 3, tier: 3, hp: [5, 12], rationCost: 2,
         loot: { scrap: [40, 70], cell: [14, 26], ration: [1, 3], chip: [0, 1] }, chance: { chip: 0.55 },
         xp: 45, itemChance: 0.45,
         events: [
@@ -153,7 +153,7 @@
       },
       {
         id: 'canal', name: '붉은 안개 수로', sub: '추적자 출몰 · 고위험', icon: 'canal',
-        dur: 100, unlockChapter: 4, tier: 4, hp: [8, 18],
+        dur: 100, unlockChapter: 4, tier: 4, hp: [8, 18], rationCost: 3,
         loot: { scrap: [70, 110], cell: [22, 36], ration: [2, 3], chip: [0, 1] }, chance: { chip: 0.6 },
         xp: 70, itemChance: 0.55,
         events: [
@@ -165,7 +165,7 @@
       },
       {
         id: 'tower', name: '코어 타워', sub: '도시 전력망의 심장', icon: 'tower',
-        dur: 120, unlockChapter: 5, tier: 5, hp: [12, 24],
+        dur: 120, unlockChapter: 5, tier: 5, hp: [12, 24], rationCost: 4,
         loot: { scrap: [120, 180], cell: [50, 80], ration: [2, 4], chip: [1, 2], core: [0, 1] }, chance: { core: 0.45 },
         xp: 110, itemChance: 0.70,
         events: [
@@ -174,7 +174,191 @@
           '추적자 무리가 계단을 올라오고 있었다. 서두르자.',
           '전원이 잠깐 돌아왔다. 6년 만에 엘리베이터가 움직였다.'
         ]
+      },
+      {
+        id: 'skyway', name: '스카이 브릿지', sub: '상층부 · 살아있는 사람들', icon: 'skyway',
+        dur: 150, unlockChapter: 6, tier: 5, hp: [10, 20], rationCost: 5,
+        loot: { scrap: [150, 220], cell: [60, 95], ration: [3, 5], chip: [1, 2], core: [0, 1] }, chance: { core: 0.4, chip: 0.7 },
+        xp: 150, itemChance: 0.75, choiceChance: 0.5,
+        events: [
+          '다리 위에 걸린 낡은 현수막에 사람 손글씨로 "위에 있어요"라고 적혀 있었다.',
+          '상층부 정원의 자동 물분사가 아직 돌아가고 있었다. 물이 마시고 싶었다.',
+          '브릿지 난간에 촛불이 늘어서 있었다. 누군가 방금 지나갔다.',
+          '바람이 6년 만에 구름을 걷어냈다. 하늘이 보였다.'
+        ]
+      },
+      {
+        id: 'orbit', name: '궤도 엘리베이터', sub: '정거장 07 · 궤도 신호', icon: 'orbit',
+        dur: 190, unlockChapter: 7, tier: 5, hp: [14, 26], rationCost: 6,
+        loot: { scrap: [190, 270], cell: [80, 120], ration: [3, 6], chip: [2, 3], core: [0, 1] }, chance: { core: 0.5, chip: 0.75 },
+        xp: 190, itemChance: 0.8, choiceChance: 0.5,
+        events: [
+          '엘리베이터 카가 6년 만에 위에서 내려왔다. 문이 저절로 열렸다.',
+          '정거장 벽면에 궤도 정거장의 마지막 로그가 떠 있었다. "기다리겠습니다."',
+          '계단 아래에서 올려다본 궤도는 별처럼 보였다.',
+          '산소가 희박하다. 루나가 호흡 주기를 세어 준다.'
+        ]
+      },
+      {
+        id: 'dawn', name: '여명 코어', sub: '지상 0m · 진정한 여명', icon: 'dawn',
+        dur: 240, unlockChapter: 8, tier: 5, hp: [18, 30], rationCost: 8,
+        loot: { scrap: [240, 330], cell: [110, 160], ration: [4, 7], chip: [2, 4], core: [1, 1] }, chance: { core: 0.85 },
+        xp: 250, itemChance: 0.85, choiceChance: 0.55,
+        events: [
+          '지상 0미터. 6년 만에 햇빛이 그림자를 만들었다.',
+          '코어의 외피가 벗겨지고 그 아래에서 도시의 지도가 빛났다.',
+          '멀리서 종소리 같은 것이 들린다. 사람이 만든 소리다.',
+          '루나가 조용해졌다. 그리고 아주 작게 말했다. "고마워."'
+        ]
       }
+    ],
+
+    /* ---------------- 탐색 선택지 이벤트 (하이리스크 · 하이리턴) ---------------- */
+    choiceChance: 0.42,
+    expEvents: [
+      {
+        id: 'vault', icon: 'lock', title: '잠긴 네온 금고',
+        text: '무너진 은행 뒤편, 아직 전원이 살아있는 네온 금고. 문 틈으로 데이터칩의 푸른 빛이 새어 나온다.',
+        choices: [
+          {
+            label: '강제 돌파', risk: 'high',
+            hint: '성공 60% · 데이터칩 +2, 고철 +45 / 실패 시 체력 -16',
+            outcomes: [
+              { p: 0.6, gain: { chip: 2, scrap: 45 }, text: '잠금 장치가 터지며 금고가 열렸다. 안쪽 공기는 아직 차갑다.' },
+              { p: 0.4, gain: { scrap: 6 }, hp: -16, text: '경보음이 울리고 방전이 튀었다. 손을 태우고 겨우 빠져나왔다.' }
+            ]
+          },
+          {
+            label: '우회한다', risk: 'low',
+            hint: '고철 +14 확정',
+            outcomes: [
+              { p: 1, gain: { scrap: 14 }, text: '금고는 두고 옆 창고만 털었다. 안전한 선택.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'survivor', icon: 'hp', title: '부상당한 생존자',
+        text: '부서진 키오스크 아래에서 사람이 신음한다. 다리가 눌려 있다. 배낭에는 아직 쓸 만한 것이 가득하다.',
+        choices: [
+          {
+            label: '구조한다', risk: 'mid',
+            hint: '배급 -2 · 경험치 +40, 고철 +12, 배급 +2',
+            costRation: 2,
+            outcomes: [
+              { p: 1, gain: { scrap: 12, ration: 2 }, xp: 40, text: '잔해를 들어냈다. 그는 벙커 77 좌표를 적어주고 사라졌다.' }
+            ]
+          },
+          {
+            label: '배낭을 약탈한다', risk: 'high',
+            hint: '고철 +48, 배급 +3, 네온셀 +8 · 체력 -6',
+            outcomes: [
+              { p: 1, gain: { scrap: 48, ration: 3, cell: 8 }, hp: -6, text: '배낭을 챙겨 돌아섰다. 루나가 아무 말도 하지 않았다.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'hunter', icon: 'shield', title: '안개 속의 추적자',
+        text: '붉은 안개 너머로 푸른 렌즈 두 개가 천천히 다가온다. 아직 이쪽을 보지는 못했다.',
+        choices: [
+          {
+            label: '숨는다', risk: 'low',
+            hint: '고철 +10 확정',
+            outcomes: [
+              { p: 1, gain: { scrap: 10 }, text: '폐차 더미에 엎드려 숨을 죽였다. 렌즈가 스쳐 지나갔다.' }
+            ]
+          },
+          {
+            label: '기습한다', risk: 'high',
+            hint: '성공 50% · 데이터칩 +2, 고철 +36 / 실패 시 체력 -20',
+            outcomes: [
+              { p: 0.5, gain: { chip: 2, scrap: 36 }, text: '등 뒤에서 내려쳤다. 추적자가 무릎을 꿇으며 코어를 토해냈다.' },
+              { p: 0.5, hp: -20, gain: { scrap: 8 }, text: '렌즈가 먼저 움직였다. 갈비뼈가 울리고 안개를 뚫고 도망쳤다.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'medkit', icon: 'ration', title: '의료 캐비닛',
+        text: '약국 창고에 잠긴 의료 캐비닛. 유리 너머로 붕대와 정제가 보인다. 봉인이 부식되어 있다.',
+        choices: [
+          {
+            label: '뜯어서 뒤진다', risk: 'mid',
+            hint: '성공 65% · 배급 +3, 체력 +10 / 실패 시 체력 -10',
+            outcomes: [
+              { p: 0.65, gain: { ration: 3 }, hp: 10, text: '붕대와 정제를 챙겼다. 상처에 감으니 숨이 쉬어졌다.' },
+              { p: 0.35, hp: -10, text: '부식된 선반이 무너져 내렸다. 유리 조각이 팔을 그었다.' }
+            ]
+          },
+          {
+            label: '그냥 지나친다', risk: 'low',
+            hint: '네온셀 +10 확정',
+            outcomes: [
+              { p: 1, gain: { cell: 10 }, text: '캐비닛은 두고 복도 끝 배터리만 챙겼다.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'terminal', icon: 'chip', title: '정체불명의 단말기',
+        text: '아직 켜져 있는 단말기. 화면에는 "접속하시겠습니까?"라는 문구와 깜빡이는 포트가 있다.',
+        choices: [
+          {
+            label: '해킹한다', risk: 'high',
+            hint: '성공 55% · 데이터칩 +2, 경험치 +35 / 실패 시 전력 -25, 체력 -8',
+            outcomes: [
+              { p: 0.55, gain: { chip: 2 }, xp: 35, text: '방화벽이 열렸다. 6년 전 도시 기록 일부가 흘러나왔다.' },
+              { p: 0.45, hp: -8, bat: -25, text: '역추적이 걸렸다. 단말기가 타 버리며 감전됐다.' }
+            ]
+          },
+          {
+            label: '분해한다', risk: 'low',
+            hint: '네온셀 +12 확정',
+            outcomes: [
+              { p: 1, gain: { cell: 12 }, text: '케이스를 뜯어 배터리와 구리선을 챙겼다.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'bridge', icon: 'exp', title: '끊긴 다리',
+        text: '반쯤 무너진 스카이 브릿지. 곧게 건너면 멀리 돌아가지 않아도 된다. 아래는 붉은 안개다.',
+        choices: [
+          {
+            label: '뛰어넘는다', risk: 'high',
+            hint: '성공 60% · 고철 +34, 경험치 +25 / 실패 시 체력 -22',
+            outcomes: [
+              { p: 0.6, gain: { scrap: 34 }, xp: 25, text: '세 걸음 만에 반대편에 착지했다. 다리가 뒤에서 무너졌다.' },
+              { p: 0.4, hp: -22, gain: { scrap: 6 }, text: '발이 미끄러졌다. 난간을 잡고 겨우 매달려 올라왔다.' }
+            ]
+          },
+          {
+            label: '돌아간다', risk: 'low',
+            hint: '고철 +8 확정',
+            outcomes: [
+              { p: 1, gain: { scrap: 8 }, text: '먼 길을 돌았다. 다리는 무사하다.' }
+            ]
+          }
+        ]
+      }
+    ],
+
+    /* ---------------- 일일 미션 풀 (매일 3개 추첨 · 자정 리셋) ---------------- */
+    missions: [
+      { id: 'm_exp', name: '폐허 답사', desc: '탐색 5회 완료', type: 'exp', n: 5, reward: { scrap: 140, ration: 3 }, xp: 30 },
+      { id: 'm_raid', name: '문 앞의 사수', desc: '습격 3회 격퇴', type: 'raid', n: 3, reward: { cell: 45, chip: 1 }, xp: 40 },
+      { id: 'm_buy', name: '기지 확장', desc: '시설 강화 4회', type: 'buy', n: 4, reward: { scrap: 120, ration: 4 }, xp: 30 },
+      { id: 'm_item', name: '장비 수집', desc: '장비 2개 획득', type: 'item', n: 2, reward: { chip: 1, cell: 30 }, xp: 35 },
+      { id: 'm_choice', name: '결단의 순간', desc: '탐색 선택지 2회 처리', type: 'choice', n: 2, reward: { scrap: 160 }, xp: 45 },
+      { id: 'm_crit', name: '정확한 사격', desc: '터렛 크리티컬 1회 명중', type: 'crit', n: 1, reward: { scrap: 100, cell: 20 }, xp: 50 }
+    ],
+
+    /* ---------------- 시설 시너지 (레벨이 다른 시설을 밀어준다) ---------------- */
+    synergy: [
+      { from: 'gen', to: 'drone', per: 2.5, text: '발전기 → 드론 고철 생산' },
+      { from: 'filter', to: 'ration', per: 2.0, text: '정수 필터 → 배급 생산·회복' },
+      { from: 'drone', to: 'gen', per: 1.5, text: '드론 → 네온셀 생산' }
     ],
 
     /* ---------------- 챕터 ---------------- */
@@ -250,7 +434,7 @@
         goals: [
           { type: 'res', key: 'chip', n: 6, label: '데이터칩 6개 보유' },
           { type: 'fac', id: 'cyber', lv: 2, label: '사이버네틱 개조 Lv.2' },
-          { type: 'hp', n: 80, label: '체력 80% 이상 유지' }
+          { type: 'hp', n: 70, label: '체력 70% 이상 유지' }
         ],
         reward: { scrap: 420, cell: 160, chip: 3, ration: 10 },
         xp: 300, item: { tier: 4 },
@@ -267,26 +451,87 @@
           { who: 'kai', text: '가자. 이번엔 내가 문을 열고 나갈 차례야.' }
         ],
         goals: [
-          { type: 'res', key: 'core', n: 5, label: '코어 조각 5개 회수' },
-          { type: 'fac', id: 'turret', lv: 3, label: '방어 터렛 Lv.3' },
+          { type: 'res', key: 'core', n: 6, label: '코어 조각 6개 회수' },
+          { type: 'fac', id: 'turret', lv: 4, label: '방어 터렛 Lv.4' },
           { type: 'zone', id: 'tower', n: 3, label: '코어 타워 탐색 3회' }
         ],
         reward: { scrap: 700, cell: 260, chip: 5, ration: 14 },
-        xp: 500, item: { tier: 4 }, ending: true,
+        xp: 500, item: { tier: 4 },
         outro: [
           { who: 'luna', text: '코어 연결. 전력 3%… 12%… 47%…' },
           { who: 'kai', text: '숨이 쉬어진다.' },
-          { who: 'luna', text: '새벽 4시 07분. 네오서울에 6년 만의 첫 불빛이 켜졌어.' }
+          { who: 'luna', text: '새벽 4시 07분. 네오서울에 6년 만의 첫 불빛이 켜졌어.' },
+          { who: 'luna', text: '…근데 카이. 상층부에서 응답이 왔어. 사람이야.' }
+        ]
+      },
+      {
+        n: 6, name: '6장', title: '상층부의 불빛', place: '네오서울 상층 · 스카이 브릿지',
+        intro: [
+          { who: 'luna', text: '전력망이 살아나자 상층부에서 신호가 올라왔어. 반복되는 구조 요청이야.' },
+          { who: 'kai', text: '6년 동안 위에 사람이 있었어?' },
+          { who: 'luna', text: '적어도 한 명은. 브릿지 위에 촛불이 늘어서 있어. 방금 켜졌어.' }
+        ],
+        goals: [
+          { type: 'zone', id: 'skyway', n: 2, label: '스카이 브릿지 탐색 2회' },
+          { type: 'fac', id: 'gen', lv: 11, label: '네온 발전기 Lv.11' },
+          { type: 'res', key: 'chip', n: 12, label: '데이터칩 12개 보유' }
+        ],
+        reward: { scrap: 900, cell: 340, chip: 6, ration: 16 },
+        xp: 700, item: { tier: 5 },
+        outro: [
+          { who: 'luna', text: '상층부 거주 구역을 찾았어. 문 앞에 사람이 서 있어.' },
+          { who: 'kai', text: '…6년 만에 처음 보는 얼굴이네.' },
+          { who: 'luna', text: '그 사람이 말했어. "아래에서 불이 켜진 걸 봤다"고.' }
+        ]
+      },
+      {
+        n: 7, name: '7장', title: '궤도에서 온 신호', place: '궤도 엘리베이터 · 정거장 07',
+        intro: [
+          { who: 'luna', text: '상층부 사람들이 알려줬어. 궤도 정거장이 아직 살아 있다고.' },
+          { who: 'kai', text: '궤도에 누가 있어?' },
+          { who: 'luna', text: '모르겠어. 다만 6년 내내 우리 벙커 좌표를 호출하고 있었어.' }
+        ],
+        goals: [
+          { type: 'zone', id: 'orbit', n: 2, label: '궤도 엘리베이터 탐색 2회' },
+          { type: 'fac', id: 'turret', lv: 11, label: '방어 터렛 Lv.11' },
+          { type: 'survive', n: 5, label: '습격 5회 생존' }
+        ],
+        reward: { scrap: 1200, cell: 460, chip: 8, ration: 20 },
+        xp: 900, item: { tier: 5 },
+        outro: [
+          { who: 'luna', text: '궤도 기록을 복원했어. 카이, 이건… 네가 남긴 거야.' },
+          { who: 'kai', text: '내가? 궤도에 뭘 남겼다고.' },
+          { who: 'luna', text: '여명 프로토콜. 도시를 다시 켜는 마지막 열쇠야. 지상 0미터에 있어.' }
+        ]
+      },
+      {
+        n: 8, name: '8장', title: '진정한 여명', place: '여명 코어 · 지상 0m',
+        intro: [
+          { who: 'luna', text: '여명 프로토콜은 코어를 한 번 더 건드려. 이번엔 되돌릴 수 없어.' },
+          { who: 'kai', text: '그럼 되돌릴 필요 없는 쪽으로 하자.' },
+          { who: 'luna', text: '…응. 카이. 난 네가 돌아오는 쪽에 걸게.' }
+        ],
+        goals: [
+          { type: 'res', key: 'core', n: 10, label: '코어 조각 10개 회수' },
+          { type: 'zone', id: 'dawn', n: 3, label: '여명 코어 탐색 3회' },
+          { type: 'res', key: 'chip', n: 20, label: '데이터칩 20개 보유' }
+        ],
+        reward: { scrap: 1800, cell: 700, chip: 10, ration: 24 },
+        xp: 1200, item: { tier: 5 }, ending: true,
+        outro: [
+          { who: 'luna', text: '여명 프로토콜 가동. 전력 100%. 도시 전체가 깨어나고 있어.' },
+          { who: 'kai', text: '6년 만에, 문을 열자.' },
+          { who: 'luna', text: '지상 0미터. 카이, 햇빛이야.' }
         ]
       }
     ],
 
     ending: {
-      title: '여명',
+      title: '진정한 여명',
       lines: [
-        '새벽 4시 07분. 네오서울의 첫 불빛이 켜졌다.',
-        '지상으로 통하는 문이, 6년 만에 열렸다.',
-        '카이는 문 앞에 섰다. 루나가 어깨 옆에서 맴돈다.'
+        '여명 프로토콜이 끝났다. 네오서울의 모든 창에 불이 켜졌다.',
+        '지상 0미터, 6년 만에 열린 문 앞에 사람들이 모여 있다.',
+        '카이는 문을 나서며 뒤를 돌아봤다. 루나가 어깨 옆에서 맴돈다.'
       ],
       luna: '카이. 이제, 진짜로 살아있는 거야.'
     },
@@ -358,7 +603,21 @@
       ],
       tipFacility: '시설을 올리면 초당 생산이 늘어나. 손이 비면 기지부터.',
       tipExpedition: '탐색은 짧은 구역부터. 보상이 쌓이면 다음 구역이 열려.',
-      tipSkill: '레벨업하면 스킬 포인트가 생겨. 강화 탭에서 찍어.'
+      tipSkill: '레벨업하면 스킬 포인트가 생겨. 강화 탭에서 찍어.',
+      choice: [
+        '카이, 판단은 네가 해. 난 뒤를 볼게.',
+        '갈림길이야. 어느 쪽이든 지켜볼게.',
+        '여기서 갈리는 것 같아. 무리하지 마.'
+      ],
+      crit: [
+        '명중! 완벽했어.',
+        '한 발에 끝났네. 터렛이 자랑하러 왔어.',
+        '크리티컬. 문 앞이 깨끗해졌어.'
+      ],
+      mission: [
+        '오늘의 임무 완료. 보상 챙겨.',
+        '임무 기록해뒀어. 수령 버튼 눌러.'
+      ]
     },
 
     /* ---------------- 안내 문구 ---------------- */
@@ -369,7 +628,10 @@
       repair: '전력이 40% 아래면 수리. 생산이 눈에 띄게 느려져.',
       purge: '정화도가 40% 아래면 필터를 돌려. 공기가 나빠지면 체력이 녹아.',
       item: '장비를 얻었어. 강화 탭에서 끼면 능력이 붙어.',
-      chapter: '챕터 목표를 모두 채우면 이야기가 진행돼.'
+      chapter: '챕터 목표를 모두 채우면 이야기가 진행돼.',
+      choice: '탐색 중 갈림길이 나오면 직접 골라. 위험할수록 보상도 커.',
+      crit: '습격 경보가 뜨면 게이지가 노란 존에 올 때 발사!를 눌러.',
+      mission: '오늘의 임무 3개는 매일 자정에 새로 나와. 완료하면 수령.'
     },
 
     credit: '아트·사운드: 절차 생성 · 폰트 Galmuri (quiple, SIL OFL 1.1)'

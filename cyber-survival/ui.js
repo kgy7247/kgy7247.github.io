@@ -17,6 +17,9 @@
   var lastExpResult = null;
   var bossReady = false;
   var resetting = false;
+  var lastRoomSig = '';
+  var pendingChoice = null;
+  var choiceTries = 0;
 
   /* ================= 유틸 ================= */
   function fmt(n) {
@@ -139,6 +142,7 @@
     $('modalBody').innerHTML = bodyHtml;
     var foot = $('modalFoot');
     foot.innerHTML = '';
+    foot.style.display = (buttons && buttons.length === 0) ? 'none' : '';
     (buttons || [{ label: '확인', cls: 'primary' }]).forEach(function (b) {
       var btn = document.createElement('button');
       btn.className = 'btn ' + (b.cls || '');
@@ -247,6 +251,7 @@
     }
 
     updateRoomTags();
+    renderRoomFx();
     updateAdButtons();
     updateTabDots();
     $('sceneImg').style.filter = S.buff.mult > 1
@@ -255,13 +260,19 @@
   }
 
   function updateTabDots() {
-    var map = { exp: !!S.exp.zone, up: S.kai.sp > 0, log: false, base: false };
+    var map = { exp: !!S.exp.zone, up: S.kai.sp > 0, log: false, base: anyMissionReady() };
     document.querySelectorAll('#tabs .tab').forEach(function (b) {
       var d = b.querySelector('.dot');
       if (!d) return;
       var on = map[b.getAttribute('data-tab')] && !(tab === b.getAttribute('data-tab') && sheetOpen);
       d.style.display = on ? 'block' : 'none';
     });
+  }
+
+  function anyMissionReady() {
+    var l = K.missionState(S, Date.now());
+    for (var i = 0; i < l.length; i++) if (l[i].done && !l[i].claimed) return true;
+    return false;
   }
 
   function updateAdButtons() {
@@ -321,6 +332,44 @@
       if (!b) return;
       focusRoom(b.getAttribute('data-fac'));
     });
+    buildRoomFx();
+  }
+
+  /* ---------- 방 성장 오버레이 (Lv 구간별 점등 → 장비 → 오버드라이브) ---------- */
+  var TIER_NAME = ['꺼짐', '점등', '풀가동', '오버드라이브'];
+  function roomTier(lv) { return lv <= 0 ? 0 : (lv <= 3 ? 1 : (lv <= 7 ? 2 : 3)); }
+
+  function buildRoomFx() {
+    var box = $('roomfx');
+    if (!box) return;
+    var html = '';
+    ROOMS.concat([ROOF]).forEach(function (r) {
+      html += '<div class="rfx f-' + r.fac + '" id="rfx-' + r.fac + '" data-fac="' + r.fac + '" data-tier="0"' +
+        ' style="left:' + r.left + '%;top:' + r.top + '%;width:' + r.w + '%;height:' + r.h + '%">' +
+        '<i class="rg"></i><i class="rl"></i>' +
+        '<b class="e1"></b><b class="e2"></b><b class="e3"></b><b class="e4"></b>' +
+        '<i class="ov"></i><span class="rt"></span></div>';
+    });
+    box.innerHTML = html;
+    lastRoomSig = '';
+    renderRoomFx();
+  }
+
+  function renderRoomFx() {
+    var sig = '';
+    ROOMS.concat([ROOF]).forEach(function (r) { sig += (S.fac[r.fac] || 0) + ','; });
+    if (sig === lastRoomSig) return;
+    lastRoomSig = sig;
+    ROOMS.concat([ROOF]).forEach(function (r) {
+      var el = document.getElementById('rfx-' + r.fac);
+      if (!el) return;
+      var lv = S.fac[r.fac] || 0;
+      var t = roomTier(lv);
+      el.setAttribute('data-tier', t);
+      el.setAttribute('data-lv', lv);
+      var lab = el.querySelector('.rt');
+      if (lab) lab.textContent = lv > 0 ? TIER_NAME[t] : '';
+    });
   }
 
   function updateRoomTags() {
@@ -379,6 +428,43 @@
     if (d) document.documentElement.style.setProperty('--dock-h', d.offsetHeight + 'px');
   }
 
+  /* 시트 아래로 드래그해서 닫기 */
+  function bindSheetDrag() {
+    var sheet = $('sheet');
+    var start = null;
+    function down(e) {
+      if (!sheetOpen || e.button > 0) return;
+      start = { y: e.clientY };
+      sheet.classList.add('dragging');
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    }
+    function move(e) {
+      if (!start) return;
+      var dy = Math.max(0, e.clientY - start.y);
+      sheet.style.transform = 'translateY(' + dy + 'px)';
+    }
+    function up(e) {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      if (!start) return;
+      var dy = Math.max(0, e.clientY - start.y);
+      sheet.classList.remove('dragging');
+      sheet.style.transform = '';
+      if (dy > 70) closeSheet();
+      start = null;
+    }
+    var grip = $('sheetGrip');
+    var head = document.querySelector('.sheet-head');
+    if (grip) grip.addEventListener('pointerdown', down);
+    if (head) head.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button')) return;
+      down(e);
+    });
+  }
+
   function openSheet() {
     sheetOpen = true;
     $('sheet').classList.add('open');
@@ -414,18 +500,38 @@
   }
 
   /* ---------- 기지 ---------- */
+  function renderMissions() {
+    var list = K.missionState(S, Date.now());
+    var html = '<div class="card mission"><div class="spread"><b style="font-size:12px">오늘의 임무</b>' +
+      '<span class="tag amber">자정 리셋</span></div><div class="mislist">';
+    list.forEach(function (m) {
+      var ic = m.id === 'm_crit' || m.id === 'm_raid' ? 'shield' : m.id === 'm_buy' ? 'up' : m.id === 'm_item' ? 'bag' : 'exp';
+      html += '<div class="mis ' + (m.done ? 'done' : '') + ' ' + (m.claimed ? 'claimed' : '') + '">' +
+        '<div class="mi">' + ico(ic) + '</div>' +
+        '<div class="mb"><div class="mn">' + esc(m.name) + '</div>' +
+        '<div class="md">' + esc(m.desc) + '</div>' +
+        '<div class="mp"><i style="width:' + pct(m.cur, m.n).toFixed(1) + '%"></i></div></div>' +
+        '<div class="mr">' + (m.claimed ? '<span class="tag">✓</span>' :
+          (m.done ? '<button class="btn sm primary" data-act="claim" data-mid="' + m.id + '">수령</button>' :
+            '<span class="tiny dim">' + m.cur + '/' + m.n + '</span>')) + '</div></div>';
+    });
+    html += '</div></div>';
+    return html;
+  }
+
   function renderBase() {
     var d = K.derived(S);
-    var html = '';
+    var html = renderMissions();
 
     html += '<div class="card amber"><div class="spread">' +
       '<div><div class="tiny" style="color:var(--amber)">수동 조작</div>' +
       '<div class="tiny dim">자원을 써서 지금 바로 회복</div></div>' +
       '<span class="tag cyan">가동률 ' + Math.round(d.prodMult * 100) + '%</span></div>' +
-      '<div class="row" style="margin-top:8px;gap:6px">' +
-      '<button class="btn sm" style="flex:1" data-act="feed">' + ico('ration') + '배급 <span class="tiny dim">1</span></button>' +
-      '<button class="btn sm" style="flex:1" data-act="repair">' + ico('scrap') + '수리 <span class="tiny dim">3</span></button>' +
-      '<button class="btn sm" style="flex:1" data-act="purge">' + ico('filter') + '정화 <span class="tiny dim">2+1</span></button>' +
+      '<div class="actgrid" style="margin-top:8px">' +
+      '<button class="btn sm" data-act="feed">' + ico('ration') + '배급 <span class="tiny dim">1</span></button>' +
+      '<button class="btn sm" data-act="repair">' + ico('scrap') + '수리 <span class="tiny dim">3</span></button>' +
+      '<button class="btn sm" data-act="purge">' + ico('filter') + '정화 <span class="tiny dim">2+1</span></button>' +
+      '<button class="btn sm" data-act="trade">' + ico('scrap') + '배급 합성 <span class="tiny dim">' + K.tradeCost(S) + '</span></button>' +
       '</div></div>';
 
     C.facilities.forEach(function (f) {
@@ -450,6 +556,13 @@
         '<button class="buybtn" data-act="buy" data-fac="' + f.id + '" ' + (afford ? '' : 'disabled') + '>' +
         (maxed ? 'MAX' : '강화') + '</button></div></div>';
     });
+
+    html += '<div class="card"><div class="spread"><b style="font-size:12px">시설 시너지</b><span class="tiny dim">같이 올리면 더 빨라짐</span></div><div class="synlist">' +
+      C.synergy.map(function (sy) {
+        var lv = S.fac[sy.from] || 0;
+        return '<div class="syn"><span class="syl">' + esc(sy.text) + '</span>' +
+          '<span class="syv">+' + (lv * sy.per).toFixed(1) + '%</span></div>';
+      }).join('') + '</div></div>';
 
     html += '<div class="tiny dim" style="text-align:center;padding:6px 0 2px">' +
       '전력이 낮으면 모든 생산이 느려집니다. 수리로 발전기를 돌리세요.</div>';
@@ -494,16 +607,19 @@
         loot += '<span class="cost">' + ico(ric) + txt + '</span>';
       }
       var risk = (z.hp && z.hp[1] > 0) ? '<span class="tag red">위험</span>' : '<span class="tag green">안전</span>';
+      var rcost = z.rationCost || 0;
+      var canPay = S.res.ration >= rcost;
       html += '<div class="zone ' + (unlocked ? '' : 'locked') + (active ? ' active' : '') + '">' +
         '<div class="zone-top"><div class="zone-ic">' + ico(z.icon) + '</div>' +
         '<div style="min-width:0"><div class="zone-name">' + z.name + '</div>' +
         '<div class="zone-sub">' + z.sub + '</div></div>' +
         '<div class="zone-meta">' + tsec(dur) + '<br>' + risk + '</div></div>' +
-        '<div class="zone-loot">' + loot + '<span class="tag">장비 ' + Math.round(z.itemChance * 100) + '%</span></div>' +
+        '<div class="zone-loot">' + loot + '<span class="tag">장비 ' + Math.round(z.itemChance * 100) + '%</span>' +
+        '<span class="cost ' + (canPay ? '' : 'no') + '">' + ico('ration') + (rcost ? '-' + rcost : '무료') + '</span></div>' +
         '<div class="zone-foot">' +
         (unlocked
-          ? '<button class="btn ' + (busy ? '' : 'primary') + '" data-act="start" data-zone="' + z.id + '" ' + (busy || S.hp <= 12 ? 'disabled' : '') + '>' +
-          (active ? '탐색 중…' : (busy ? '다른 구역 탐색 중' : ico('play') + ' 파견'))
+          ? '<button class="btn ' + (busy ? '' : 'primary') + '" data-act="start" data-zone="' + z.id + '" ' + (busy || S.hp <= 12 || !canPay ? 'disabled' : '') + '>' +
+          (active ? '탐색 중…' : (busy ? '다른 구역 탐색 중' : (!canPay ? '배급 부족' : ico('play') + ' 파견')))
           + '</button>'
           : '<button class="btn" disabled>' + ico('lock') + ' ' + z.unlockChapter + '장 해금</button>') +
         '</div></div>';
@@ -620,10 +736,14 @@
         '<button class="btn primary wide" style="margin-top:8px" data-act="migrate">섹터 이주 (' + S.prestige + ' → ' + (S.prestige + 1) + ')</button></div>';
     }
 
+    html += renderMissions();
+
     html += '<div class="statgrid">' +
       statBox('생존 일수', 'DAY ' + S.day) +
       statBox('탐색 횟수', S.cnt.exp) +
       statBox('습격 생존', S.cnt.raidsSurvived + '/' + S.cnt.raids) +
+      statBox('크리티컬', S.cnt.crits) +
+      statBox('결단', S.cnt.choice) +
       statBox('심정지', S.cnt.deaths) +
       '</div>';
 
@@ -668,6 +788,12 @@
     } else if (act === 'purge') {
       var pg = K.actionPurge(S, ev);
       if (!pg.ok) { A.play('deny'); toast(pg.reason || '불가', 'warn'); }
+    } else if (act === 'trade') {
+      var tr = K.actionTrade(S, ev);
+      if (!tr.ok) { A.play('deny'); toast(tr.reason || '불가', 'warn'); }
+    } else if (act === 'claim') {
+      var cm = K.claimMission(S, el.getAttribute('data-mid'), ev);
+      if (!cm.ok) { A.play('deny'); toast(cm.reason || '불가', 'warn'); }
     } else if (act === 'start') {
       var zone = el.getAttribute('data-zone');
       var st = K.startExp(S, zone, Date.now(), ev);
@@ -737,13 +863,30 @@
           lastExpResult = { zoneName: e.zoneName, gained: e.gained, item: e.item, at: Date.now(), text: e.text, hpDmg: e.hpDmg };
           showExpResult(e);
           break;
+        case 'expChoice':
+          queueChoice(e.event);
+          break;
+        case 'choiceDone':
+          break;
+        case 'mission':
+          A.play('level');
+          toast('임무 완료 · ' + e.name, 'up', 'star');
+          break;
+        case 'missionReset':
+          toast('새로운 일일 임무 3개', '', 'log');
+          break;
+        case 'trade':
+          A.play('coin');
+          break;
         case 'raidAlert':
           A.play('raid');
           showRaidBanner();
-          toast('습격 경보! 추적자 접근', 'warn', 'shield');
+          showRaidGame(e.endsAt);
+          toast('습격 경보! 게이지가 노란 존에 올 때 발사', 'warn', 'shield');
           shake();
           break;
         case 'raid':
+          hideRaidGame();
           if (e.won) {
             A.play('upgrade');
             toast('습격 격퇴 · 고철 +' + e.loot, 'up', 'shield');
@@ -814,6 +957,141 @@
     el.textContent = '⚠ 습격 경보 — 터렛 가동';
     $('scene').appendChild(el);
     setTimeout(function () { if (el.parentNode) el.remove(); }, 3200);
+  }
+
+  /* ---------- 3초 타이밍 방어 미니게임 ---------- */
+  var raidMini = null, raidRaf = 0, raidT0 = 0, raidEnd = 0, raidLock = false;
+  var RAID_PERIOD = 1150, RAID_ZONE = 26;
+
+  function raidPos() {
+    var t = (Date.now() - raidT0) % RAID_PERIOD;
+    var half = RAID_PERIOD / 2;
+    var p = t < half ? t / half : 1 - (t - half) / half;
+    return p * 100;
+  }
+
+  function showRaidGame(endsAt) {
+    hideRaidGame();
+    raidLock = false;
+    raidT0 = Date.now();
+    raidEnd = endsAt || (raidT0 + 3200);
+    var el = document.createElement('div');
+    el.className = 'raidmini';
+    el.innerHTML = '<div class="rm-h">습격 경보 · 터렛 수동 조준</div>' +
+      '<div class="rm-track"><i class="rm-zone"></i><i class="rm-cur"></i></div>' +
+      '<div class="rm-foot"><span class="rm-t">3.0</span><button class="rm-fire">발사!</button></div>';
+    $('scene').appendChild(el);
+    raidMini = el;
+    el.querySelector('.rm-fire').addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      fireRaid();
+    });
+    tickRaid();
+  }
+
+  function tickRaid() {
+    if (!raidMini) return;
+    var cur = raidMini.querySelector('.rm-cur');
+    if (cur) cur.style.left = raidPos().toFixed(1) + '%';
+    var left = (raidEnd - Date.now()) / 1000;
+    var tt = raidMini.querySelector('.rm-t');
+    if (tt) tt.textContent = Math.max(0, left).toFixed(1);
+    if (left <= 0) { hideRaidGame(); return; }
+    raidRaf = requestAnimationFrame(tickRaid);
+  }
+
+  function hideRaidGame() {
+    if (raidRaf) { cancelAnimationFrame(raidRaf); raidRaf = 0; }
+    if (raidMini && raidMini.parentNode) raidMini.parentNode.removeChild(raidMini);
+    raidMini = null;
+  }
+
+  function fireRaid() {
+    if (!raidMini || raidLock) return;
+    raidLock = true;
+    var pos = raidPos();
+    var hit = Math.abs(pos - 50) <= RAID_ZONE / 2;
+    if (!hit) {
+      hideRaidGame();
+      A.play('deny');
+      toast('빗나갔다 — 자동 방어 판정으로 전환', 'warn', 'shield');
+      return;
+    }
+    var ev = [];
+    var r = K.raidStrike(S, Date.now(), ev);
+    hideRaidGame();
+    if (r.ok) {
+      A.play('crit');
+      toast('크리티컬 명중! 피해 0 · 고철 +' + r.loot, 'up', 'shield');
+    }
+    handleEvents(ev);
+    save();
+    updateHUD(true);
+    renderSheet();
+  }
+
+  /* ---------- 탐색 선택지 ---------- */
+  function queueChoice(evt) {
+    if (!evt) return;
+    pendingChoice = evt;
+    choiceTries = 0;
+    setTimeout(pumpChoice, 380);
+  }
+
+  function pumpChoice() {
+    if (!pendingChoice) return;
+    if (!$('modal').hidden) {
+      choiceTries++;
+      if (choiceTries < 24) { setTimeout(pumpChoice, 320); return; }
+      pendingChoice = null;
+      return;
+    }
+    var evt = pendingChoice;
+    pendingChoice = null;
+    showChoice(evt);
+  }
+
+  function showChoice(evt) {
+    if (!evt || !evt.choices) return;
+    var body = '<div class="tiny dim">' + esc(evt.text) + '</div><div class="choicewrap">';
+    evt.choices.forEach(function (c, i) {
+      body += '<button class="choicebtn ' + (c.risk || '') + '" data-choice="' + i + '">' +
+        '<span class="cl">' + esc(c.label) + '</span>' +
+        '<span class="ch">' + esc(c.hint) + '</span>' +
+        (c.costRation ? '<span class="cc">' + ico('ration') + '배급 -' + c.costRation + '</span>' : '') +
+        '</button>';
+    });
+    body += '</div>';
+    modal(evt.title, body, [], { dismissible: false });
+    A.play('warn');
+    var box = $('modalBody');
+    Array.prototype.forEach.call(box.querySelectorAll('.choicebtn'), function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = parseInt(btn.getAttribute('data-choice'), 10) || 0;
+        var label = evt.choices[idx] ? evt.choices[idx].label : '';
+        var ev = [];
+        var r = K.chooseExpChoice(S, idx, Date.now(), ev);
+        if (!r.ok) { A.play('deny'); toast(r.reason || '불가', 'warn'); return; }
+        closeModal();
+        A.play(r.hpDmg > 0 ? 'damage' : 'coin');
+        handleEvents(ev);
+        save();
+        updateHUD(true);
+        renderSheet();
+        showChoiceResult(evt, r, label);
+      });
+    });
+  }
+
+  function showChoiceResult(evt, r, label) {
+    var body = '<div class="tiny dim">' + esc(evt.title) + ' · ' + esc(label) + '</div>' +
+      '<div class="tiny" style="font-size:11.5px;color:' + (r.hpDmg ? '#ffb1a8' : '#dbe3ea') + '">' + esc(r.text) + '</div>' +
+      '<div class="rewards">' + rewardHtml(r.gained) +
+      (r.xp ? '<span class="reward">' + ico('star') + 'XP +' + r.xp + '</span>' : '') +
+      (r.hpDmg ? '<span class="reward" style="color:var(--red)">체력 -' + r.hpDmg + '</span>' : '') + '</div>';
+    modal(r.hpDmg ? '결과 — 손실' : '결과 — 확보', body, [{ label: '확인', cls: 'primary' }]);
+    if (r.gained) for (var k in r.gained) floatAtRes(k, r.gained[k]);
   }
 
   function showExpResult(e) {
@@ -961,7 +1239,7 @@
     if ($('modalTitle').textContent !== '설정') return;
     var body = '<div class="spread"><span>사운드</span><button class="btn sm" id="setSound">' + (S.settings.muted ? 'OFF' : 'ON') + '</button></div>' +
       '<div class="hr"></div>' +
-      '<div class="tiny dim">버전 0.9.0 · 웹 프로토타입<br>아트·사운드 절차 생성 · ' + esc(C.credit) + '</div>' +
+      '<div class="tiny dim">버전 0.9.2 · 웹 프로토타입 (2차 개선)<br>아트·사운드 절차 생성 · ' + esc(C.credit) + '</div>' +
       '<div class="hr"></div>' +
       '<div class="tiny" style="color:var(--red)">데이터 초기화</div>' +
       '<div class="tiny dim">모든 진행 상황이 사라집니다.</div>' +
@@ -1239,7 +1517,8 @@
     $('btnSupply').addEventListener('click', function () { unlockAudio(); doSupply(); });
 
     window.addEventListener('resize', function () { resizeCanvas(); syncDock(); });
-    window.addEventListener('orientationchange', function () { setTimeout(resizeCanvas, 250); });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { resizeCanvas(); syncDock(); }, 250); });
+    bindSheetDrag();
 
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { save(); }
@@ -1261,7 +1540,11 @@
     requestAnimationFrame(loop);
 
     /* 개발용 훅 */
-    window.__CSG = { S: S, K: K, save: save, setTab: setTab };
+    window.__CSG = {
+      S: S, K: K, C: C, save: save, setTab: setTab, openSheet: openSheet, closeSheet: closeSheet,
+      showChoice: showChoice, roomFx: renderRoomFx, strike: fireRaid, raidGame: showRaidGame,
+      refresh: function () { updateHUD(true); renderSheet(); }
+    };
   }
 
   /* 스타일: 흔들림 */

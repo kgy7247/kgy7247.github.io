@@ -142,7 +142,8 @@
     death: function () { seq([392, 329.63, 261.63, 196, 130.81], 0.13, 0.3, 'sawtooth', 0.14, 1800); },
     coin: function () { tone(988, 0.06, 'square', 0.08, 6000); tone(1318, 0.1, 'square', 0.07, 6000, A.ctx ? A.ctx.currentTime + 0.05 : 0); },
     scan: function () { glide(300, 900, 0.18, 'sine', 0.07, 4000); },
-    deny: function () { tone(180, 0.12, 'square', 0.12, 900); }
+    deny: function () { tone(180, 0.12, 'square', 0.12, 900); },
+    crit: function () { seq([N.E6, N.A5, N.E5, N.C6], 0.05, 0.16, 'square', 0.15, 5200); noise(0.12, 0.14, 6000, 2200); }
   };
 
   /* ---------- BGM (다크 신스, 16스텝 시퀀서) ---------- */
