@@ -5,7 +5,7 @@
   var C = root.CSG_CONTENT;
   if (!C) throw new Error('content.js must load before core.js');
 
-  var SAVE_VERSION = 4;
+  var SAVE_VERSION = 5;
 
   /* ---------- helpers ---------- */
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
@@ -59,7 +59,8 @@
       , expChoice: null           /* 대기 중인 탐색 선택지 이벤트 id */
       , expChoiceData: null       /* 표시용 이벤트 객체 */
       , mission: { date: '', list: [] }
-      , raid: { strike: 0 }        /* 이번 경보에서의 크리티컬 여부 */
+      , raid: { strike: 0, boss: 0, stage: 0 }  /* 이번 경보 상태: 정예 여부·2단 단계 */
+      , expChoiceZone: null        /* 선택지가 발생한 구역(보상 배율용) */
     };
     var k;
     for (k in C.start) {
@@ -72,6 +73,21 @@
   }
 
   /* ---------- derived numbers ---------- */
+  /* 장비 실효 스탯: 강화 +N 1단계당 +12% */
+  function itemStats(it) {
+    var out = {}, plus = it.plus || 0;
+    var m = 1 + (C.upgrade.per * plus);
+    for (var k in it.stats) {
+      out[k] = it.stats[k] < 0 ? Math.round(it.stats[k] * m) : Math.max(1, Math.round(it.stats[k] * m));
+    }
+    return out;
+  }
+  function itemScore(it) {
+    var st = itemStats(it);
+    return Math.round(((st.atk || 0) * 1.0 + (st.hp || 0) * 0.35 + (st.def || 0) * 1.2 +
+      (st.prod || 0) * 1.4 + (st.luck || 0) * 0.9 + (st.spd || 0) * 1.0) * 10) / 10;
+  }
+
   function equipStats(s) {
     var out = { atk: 0, hp: 0, def: 0, prod: 0, luck: 0, spd: 0 };
     for (var slot in s.eq) {
@@ -79,7 +95,8 @@
       if (!uid) continue;
       var it = findItem(s, uid);
       if (!it) continue;
-      for (var k in it.stats) out[k] = (out[k] || 0) + it.stats[k];
+      var st = itemStats(it);
+      for (var k in st) out[k] = (out[k] || 0) + st[k];
     }
     return out;
   }
@@ -196,12 +213,15 @@
   function missionState(s, now) {
     ensureMissions(s, now);
     var out = [];
+    var mult = missionScaleOf(s);
     for (var i = 0; i < s.mission.list.length; i++) {
       var m = s.mission.list[i], def = missionDef(m.id);
       if (!def) continue;
       out.push({
         id: m.id, name: def.name, desc: def.desc, n: m.n, cur: m.cur,
-        done: m.cur >= m.n, claimed: m.claimed, reward: def.reward, xp: def.xp
+        done: m.cur >= m.n, claimed: m.claimed,
+        reward: scaleReward(def.reward, mult),
+        xp: Math.max(1, Math.round((def.xp || 0) * (1 + (mult - 1) * 0.6))), mult: mult
       });
     }
     return out;
@@ -212,6 +232,15 @@
     for (var i = 0; i < s.mission.list.length; i++) if (s.mission.list[i].claimed) n++;
     return n;
   }
+  /* 일일 미션 보상 스케일링: DAY·레벨에 비례 (최대 4배) */
+  function missionScaleOf(s) {
+    return Math.min(4, 1 + Math.max(0, (s.day || 1) - 1) * 0.05 + Math.max(0, (s.kai ? s.kai.lv : 1) - 1) * 0.04);
+  }
+  function scaleReward(rew, m) {
+    var out = {};
+    for (var k in rew) out[k] = Math.max(1, Math.round(rew[k] * m));
+    return out;
+  }
   function claimMission(s, id, ev, rng, now) {
     ensureMissions(s, now || Date.now());
     for (var i = 0; i < s.mission.list.length; i++) {
@@ -221,10 +250,13 @@
       if (m.cur < m.n) return { ok: false, reason: '미완료' };
       var def = missionDef(id);
       m.claimed = true;
-      for (var k in def.reward) addRes(s, k, def.reward[k]);
-      grantXp(s, def.xp || 0, ev, rng);
-      if (ev) emit(ev, 'mission', { id: id, reward: def.reward, name: def.name });
-      return { ok: true, reward: def.reward };
+      var mult = missionScaleOf(s);
+      var rw = scaleReward(def.reward, mult);
+      var xpGain = Math.max(1, Math.round((def.xp || 0) * (1 + (mult - 1) * 0.6)));
+      for (var k in rw) addRes(s, k, rw[k]);
+      grantXp(s, xpGain, ev, rng);
+      if (ev) emit(ev, 'mission', { id: id, reward: rw, xp: xpGain, mult: mult, name: def.name });
+      return { ok: true, reward: rw, xp: xpGain, mult: mult };
     }
     return { ok: false, reason: '없는 임무' };
   }
@@ -323,6 +355,22 @@
   }
 
   /* ---------- 장비 ---------- */
+  function rollStats(slot, rar, rng) {
+    var j = 0.85 + rng() * 0.3;
+    var st = {};
+    if (slot === 'weapon') {
+      st.atk = Math.max(2, Math.round((3 + 3.2 * rar) * j));
+      st.spd = Math.max(1, Math.round((2 + 2.2 * rar) * j));
+    } else if (slot === 'armor') {
+      st.hp = Math.max(5, Math.round((8 + 11 * rar) * j));
+      st.def = Math.max(1, Math.round((2 + 2.2 * rar) * j));
+    } else {
+      st.prod = Math.max(2, Math.round((2 + 2.6 * rar) * j));
+      st.luck = Math.max(2, Math.round((3 + 3 * rar) * j));
+    }
+    return st;
+  }
+
   function rollItem(s, tier, rng) {
     rng = rng || Math.random;
     var table = {
@@ -339,24 +387,12 @@
     var slot = slots[Math.floor(rng() * 3) % 3];
     var base = C.bases[slot][Math.floor(rng() * C.bases[slot].length) % C.bases[slot].length];
     var pre = C.prefixes[rar][Math.floor(rng() * C.prefixes[rar].length) % C.prefixes[rar].length];
-    var j = 0.85 + rng() * 0.3;
-    var st = {};
-    if (slot === 'weapon') {
-      st.atk = Math.max(2, Math.round((3 + 3.2 * rar) * j));
-      st.spd = Math.max(1, Math.round((2 + 2.2 * rar) * j));
-    } else if (slot === 'armor') {
-      st.hp = Math.max(5, Math.round((8 + 11 * rar) * j));
-      st.def = Math.max(1, Math.round((2 + 2.2 * rar) * j));
-    } else {
-      st.prod = Math.max(2, Math.round((2 + 2.6 * rar) * j));
-      st.luck = Math.max(2, Math.round((3 + 3 * rar) * j));
-    }
-    var score = (st.atk || 0) * 1.0 + (st.hp || 0) * 0.35 + (st.def || 0) * 1.2 +
-      (st.prod || 0) * 1.4 + (st.luck || 0) * 0.9 + (st.spd || 0) * 1.0;
-    return {
+    var it = {
       uid: 'i' + (s.uid++), slot: slot, tier: rar, name: pre + ' ' + base.name,
-      flavor: base.flavor, stats: st, score: Math.round(score * 10) / 10
+      flavor: base.flavor, stats: rollStats(slot, rar, rng), plus: 0, rolls: 0
     };
+    it.score = itemScore(it);
+    return it;
   }
 
   function addItem(s, item, ev) {
@@ -406,6 +442,53 @@
     return { ok: false };
   }
 
+  /* ---------- 장비 강화·옵션 리롤 (3차: 후반 고철·네온셀 소비처) ---------- */
+  function upgradeCost(s, it) {
+    var p = it.plus || 0, t = it.tier || 1, U = C.upgrade;
+    return {
+      scrap: Math.round((U.scrapBase + U.scrapPerTier * t) * Math.pow(U.scrapGrowth, p)),
+      cell: Math.max(1, Math.round((U.cellBase + U.cellPerTier * t) * Math.pow(U.cellGrowth, p)))
+    };
+  }
+  function rerollCost(s, it) {
+    var n = it.rolls || 0, t = it.tier || 1, U = C.upgrade;
+    return { cell: Math.max(1, Math.round((U.rerollBase + U.rerollPerTier * t) * Math.pow(U.rerollGrowth, n))) };
+  }
+  function upItem(s, uid, ev) {
+    var it = findItem(s, uid);
+    if (!it) return { ok: false, reason: '없는 장비' };
+    var plus = it.plus || 0;
+    if (plus >= C.upgrade.max) return { ok: false, reason: '최대 강화' };
+    var cost = upgradeCost(s, it);
+    if (!canAfford(s, cost)) return { ok: false, reason: '자원 부족' };
+    for (var k in cost) s.res[k] -= cost[k];
+    var before = derived(s).hpMax;
+    it.plus = plus + 1;
+    it.score = itemScore(it);
+    var after = derived(s).hpMax;
+    if (after > before) s.hp = Math.min(after, s.hp + (after - before));
+    if (ev) emit(ev, 'upitem', { item: it, plus: it.plus, cost: cost });
+    return { ok: true, plus: it.plus, cost: cost, item: it };
+  }
+  function rerollItem(s, uid, ev, rng) {
+    rng = rng || Math.random;
+    var it = findItem(s, uid);
+    if (!it) return { ok: false, reason: '없는 장비' };
+    if ((it.rolls || 0) >= C.upgrade.rerollMax) return { ok: false, reason: '리롤 한도' };
+    var cost = rerollCost(s, it);
+    if (!canAfford(s, cost)) return { ok: false, reason: '자원 부족' };
+    for (var k in cost) s.res[k] -= cost[k];
+    var before = derived(s).hpMax, oldScore = it.score;
+    it.stats = rollStats(it.slot, it.tier, rng);
+    it.rolls = (it.rolls || 0) + 1;
+    it.score = itemScore(it);
+    var after = derived(s).hpMax;
+    if (after > before) s.hp = Math.min(after, s.hp + (after - before));
+    if (s.hp > after) s.hp = after;
+    if (ev) emit(ev, 'reroll', { item: it, before: oldScore, after: it.score, cost: cost });
+    return { ok: true, item: it, before: oldScore, after: it.score, cost: cost };
+  }
+
   function upSkill(s, id, ev) {
     var sk = s.kai.skill;
     if (!(id in sk)) return { ok: false };
@@ -442,6 +525,7 @@
     missionProgress(s, 'exp', 1);
     s.expChoice = null;
     s.expChoiceData = null;
+    s.expChoiceZone = null;
     if (ev) {
       emit(ev, 'expStart', { zone: zoneId, endsAt: s.exp.end, dur: dur, cost: cost });
       emit(ev, 'luna', { text: pick(Math.random, C.luna.expStart) });
@@ -494,13 +578,21 @@
       var evt = pick(rng, C.expEvents);
       s.expChoice = evt.id;
       s.expChoiceData = evt;
+      s.expChoiceZone = z.id;
       if (ev) {
-        emit(ev, 'expChoice', { event: evt });
+        emit(ev, 'expChoice', { event: evt, scale: choiceScale(s, z) });
         emit(ev, 'luna', { text: pick(rng, C.luna.choice) });
       }
     }
     if (s.hp <= 0) killSurvivor(s, ev, rng);
     return gained;
+  }
+
+  /* 선택지 보상 배율: 구역 단계·챕터에 비례 (최대 4배) */
+  function choiceScale(s, z) {
+    var tier = (z && z.tier) || 1;
+    var chap = Math.max(1, s.chap || 1);
+    return Math.min(4, 1 + (tier - 1) * 0.35 + (chap - 1) * 0.08);
   }
 
   /* 탐색 선택지 처리 */
@@ -518,57 +610,66 @@
       acc += ch.outcomes[j].p;
       if (roll <= acc + 1e-9) { out = ch.outcomes[j]; break; }
     }
+    var z = s.expChoiceZone ? zoneById(s.expChoiceZone) : null;
+    var scale = choiceScale(s, z);
     var gained = {};
-    if (out.gain) for (var k in out.gain) { addRes(s, k, out.gain[k]); gained[k] = out.gain[k]; }
+    if (out.gain) for (var k in out.gain) {
+      var gv = Math.max(1, Math.round(out.gain[k] * scale));
+      addRes(s, k, gv); gained[k] = gv;
+    }
     var hpDmg = 0;
     if (out.hp) {
       if (out.hp < 0) { hpDmg = -out.hp; s.hp += out.hp; }
-      else s.hp = Math.min(derived(s).hpMax, s.hp + out.hp);
+      else s.hp = Math.min(derived(s).hpMax, s.hp + Math.round(out.hp * Math.min(2, scale)));
     }
     if (out.bat) s.bat = clamp(s.bat + out.bat, 0, derived(s).batMax);
-    if (out.xp) grantXp(s, out.xp, ev, rng);
-    s.expChoice = null; s.expChoiceData = null;
+    var xpGain = 0;
+    if (out.xp) { xpGain = Math.max(1, Math.round(out.xp * scale)); grantXp(s, xpGain, ev, rng); }
+    s.expChoice = null; s.expChoiceData = null; s.expChoiceZone = null;
     s.cnt.choice++;
     missionProgress(s, 'choice', 1);
     if (ev) {
       emit(ev, 'choiceDone', {
-        event: e, choice: ch.label, risk: ch.risk, text: out.text,
-        gained: gained, hpDmg: hpDmg, xp: out.xp || 0, costRation: need
+        event: e, choice: ch.label, risk: ch.risk, text: out.text, scale: scale,
+        gained: gained, hpDmg: hpDmg, xp: xpGain, costRation: need
       });
     }
     if (s.hp <= 0) killSurvivor(s, ev, rng);
-    return { ok: true, text: out.text, gained: gained, hpDmg: hpDmg, xp: out.xp || 0 };
+    return { ok: true, text: out.text, gained: gained, hpDmg: hpDmg, xp: xpGain, scale: scale };
   }
 
   /* ---------- 습격 ---------- */
   function resolveRaid(s, ev, rng, opts) {
     ev = ev || []; rng = rng || Math.random; opts = opts || {};
     var d = derived(s);
-    var power = 10 + s.day * 2 + s.chap * 3;
-    var winChance = Math.min(92, 24 + d.def * 0.9);
+    var boss = !!opts.boss;
+    var power = (10 + s.day * 2 + s.chap * 3) * (boss ? 1.35 : 1);
+    var winChance = Math.min(92, 24 + d.def * 0.9 - (boss ? 8 : 0));
     s.cnt.raids++;
     var won = opts.crit ? true : rng() * 100 < winChance;
     if (won) {
       var loot = Math.round(6 + s.day * 3 + s.chap * 2);
       if (opts.crit) loot = Math.round(loot * 2 + 14);
+      if (boss) loot = Math.round(loot * (opts.crit ? 1.6 : 1.35));
       addRes(s, 'scrap', loot);
-      addRes(s, 'cell', 2 + Math.floor(s.chap / 2) + (opts.crit ? 3 : 0));
-      if (rng() < (opts.crit ? 0.35 : 0.10)) addRes(s, 'chip', 1);
+      addRes(s, 'cell', 2 + Math.floor(s.chap / 2) + (opts.crit ? 3 : 0) + (boss ? 2 : 0));
+      if (rng() < (opts.crit ? 0.35 : 0.10) + (boss ? 0.15 : 0)) addRes(s, 'chip', 1);
+      if (boss && rng() < (opts.crit ? 0.35 : 0.15)) addRes(s, 'core', 1);
       s.cnt.raidsWon++;
       s.cnt.raidsSurvived++;
       missionProgress(s, 'raid', 1);
       if (ev) {
-        emit(ev, 'raid', { won: true, loot: loot, crit: !!opts.crit });
-        emit(ev, 'luna', { text: pick(rng, opts.crit ? C.luna.crit : C.luna.raidWin) });
+        emit(ev, 'raid', { won: true, loot: loot, crit: !!opts.crit, boss: boss });
+        emit(ev, 'luna', { text: pick(rng, boss ? C.luna.bossWin : (opts.crit ? C.luna.crit : C.luna.raidWin)) });
       }
     } else {
       var dmg = Math.round(power * (1 - d.def / 200) * (0.7 + rng() * 0.6));
       s.hp -= dmg;
-      var lost = Math.round(s.res.scrap * 0.06);
+      var lost = Math.round(s.res.scrap * 0.06 * (boss ? 1.5 : 1));
       s.res.scrap = Math.max(0, s.res.scrap - lost);
       if (ev) {
-        emit(ev, 'raid', { won: false, dmg: dmg, lost: lost });
-        emit(ev, 'luna', { text: pick(rng, C.luna.raidLose) });
+        emit(ev, 'raid', { won: false, dmg: dmg, lost: lost, boss: boss });
+        emit(ev, 'luna', { text: pick(rng, boss ? C.luna.bossLose : C.luna.raidLose) });
       }
       if (s.hp <= 0) killSurvivor(s, ev, rng);
       else s.cnt.raidsSurvived++;
@@ -576,22 +677,33 @@
     return won;
   }
 
-  /* 3초 타이밍 미니게임 — 게이지 존 적중 시 터렛 크리티컬 (피해 0 + 보너스) */
+  /* 4.2초 타이밍 미니게임 — 게이지 존 적중 시 터렛 크리티컬 (피해 0 + 보너스).
+     상층부 정예(6장+)는 2단 조준: 첫 명중은 단계만 올리고, 두 번째 명중에 격퇴. */
   function raidStrike(s, now, ev, rng) {
     ev = ev || []; rng = rng || Math.random;
     if (!s.raidAlert) return { ok: false, reason: '경보 없음' };
+    var boss = !!(s.raid && s.raid.boss);
+    if (boss && (s.raid.stage || 0) === 0) {
+      s.raid.stage = 1;
+      s.raidAlert = now + 3000;   /* 2단 조준 시간 3초 추가 */
+      if (ev) emit(ev, 'raidPhase', { stage: 2, boss: true, endsAt: s.raidAlert });
+      return { ok: true, phase: 2, boss: true, endsAt: s.raidAlert };
+    }
     s.raidAlert = 0;
     s.cnt.crits++;
     missionProgress(s, 'crit', 1);
     var before = s.res.scrap;
-    resolveRaid(s, ev, rng, { crit: true });
-    return { ok: true, loot: Math.round(s.res.scrap - before) };
+    resolveRaid(s, ev, rng, { crit: true, boss: boss });
+    var loot = Math.round(s.res.scrap - before);
+    s.raid = { strike: 0, boss: 0, stage: 0 };
+    return { ok: true, phase: 1, loot: loot, boss: boss };
   }
 
   function killSurvivor(s, ev, rng) {
     s.cnt.deaths++;
     s.stats.deaths++;
-    s.expChoice = null; s.expChoiceData = null;
+    s.expChoice = null; s.expChoiceData = null; s.expChoiceZone = null;
+    s.raidAlert = 0; s.raid = { strike: 0, boss: 0, stage: 0 };
     s.hp = Math.round(derived(s).hpMax * 0.45);
     s.pur = Math.max(s.pur, 55);
     s.bat = Math.max(s.bat, 45);
@@ -700,25 +812,29 @@
     /* 습격 */
     s.raidNext -= dt;
     if (s.raidNext <= 0 && !s.raidAlert) {
-      s.raidAlert = now + 3200;
+      var bossRaid = s.chap >= 6 && rng() < (s.chap >= 8 ? 0.42 : 0.34);
+      s.raid = { strike: 0, boss: bossRaid ? 1 : 0, stage: 0 };
+      s.raidAlert = now + 4200;
       s.raidNext = 150 + rng() * 100;
       if (!quiet) {
-        emit(ev, 'raidAlert', { endsAt: s.raidAlert });
-        emit(ev, 'luna', { text: pick(rng, C.luna.raidAlert) });
+        emit(ev, 'raidAlert', { endsAt: s.raidAlert, boss: bossRaid });
+        emit(ev, 'luna', { text: pick(rng, bossRaid ? C.luna.bossAlert : C.luna.raidAlert) });
       }
     }
     if (s.raidAlert && now >= s.raidAlert) {
+      var bossNow = !!(s.raid && s.raid.boss);
       s.raidAlert = 0;
       if (quiet) {
         var def = derived(s).def;
-        var pwr = 10 + s.day * 2 + s.chap * 3;
-        if (rng() * 100 >= Math.min(92, 24 + def * 0.9)) {
+        var pwr = (10 + s.day * 2 + s.chap * 3) * (bossNow ? 1.35 : 1);
+        if (rng() * 100 >= Math.min(92, 24 + def * 0.9 - (bossNow ? 8 : 0))) {
           s.hp = Math.max(12, s.hp - pwr * 0.5);
           s.cnt.raids++;
         } else { s.cnt.raids++; s.cnt.raidsWon++; s.cnt.raidsSurvived++; }
       } else {
-        resolveRaid(s, ev, rng);
+        resolveRaid(s, ev, rng, { boss: bossNow });
       }
+      s.raid = { strike: 0, boss: 0, stage: 0 };
     }
 
     /* 탐색 */
@@ -861,7 +977,16 @@
     if (s.cnt.choice === undefined) s.cnt.choice = 0;
     if (!s.cnt.zone) s.cnt.zone = base.cnt.zone;
     if (!s.mission || !s.mission.list) s.mission = base.mission;
-    if (!s.raid) s.raid = { strike: 0 };
+    if (!s.raid) s.raid = { strike: 0, boss: 0, stage: 0 };
+    if (s.raid.boss === undefined) s.raid.boss = 0;
+    if (s.raid.stage === undefined) s.raid.stage = 0;
+    if (s.expChoiceZone === undefined) s.expChoiceZone = null;
+    if (s.inv) for (var ii = 0; ii < s.inv.length; ii++) {
+      var it = s.inv[ii];
+      if (it.plus === undefined) it.plus = 0;
+      if (it.rolls === undefined) it.rolls = 0;
+      it.score = itemScore(it);
+    }
     s.v = SAVE_VERSION;
     return s;
   }
@@ -887,12 +1012,21 @@
     resolveRaid: resolveRaid,
     raidStrike: raidStrike,
     missionState: missionState,
+    missionScaleOf: missionScaleOf,
+    scaleReward: scaleReward,
+    choiceScale: choiceScale,
     claimMission: claimMission,
     missionsClaimed: missionsClaimed,
     ensureMissions: ensureMissions,
     dayKey: dayKey,
     missionDef: missionDef,
     rollItem: rollItem,
+    itemStats: itemStats,
+    itemScore: itemScore,
+    upgradeCost: upgradeCost,
+    rerollCost: rerollCost,
+    upItem: upItem,
+    rerollItem: rerollItem,
     addItem: addItem,
     equipItem: equipItem,
     sellItem: sellItem,

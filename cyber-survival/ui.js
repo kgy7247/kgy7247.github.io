@@ -20,6 +20,7 @@
   var lastRoomSig = '';
   var pendingChoice = null;
   var choiceTries = 0;
+  var lastMood = '';
 
   /* ================= 유틸 ================= */
   function fmt(n) {
@@ -81,12 +82,12 @@
     if (!A.available) return;
     A.init();
     A.resume();
-    if (!S.settings.muted) A.startMusic();
+    if (!S.settings.muted) { A.startMusic(); A.startAmbient(); }
   }
   function setMuted(m) {
     S.settings.muted = !!m;
     A.setMuted(S.settings.muted);
-    if (!S.settings.muted && audioUnlocked) { A.resume(); A.startMusic(); }
+    if (!S.settings.muted && audioUnlocked) { A.resume(); A.startMusic(); A.startAmbient(); }
     var b = $('btnMute');
     b.innerHTML = ico(S.settings.muted ? 'mute' : 'sound');
     b.classList.toggle('muted', S.settings.muted);
@@ -220,6 +221,7 @@
     var ch = K.chapter(S.chap);
     var gc = $('goalChap');
     if (gc) { gc.textContent = ch ? ch.name : '무한'; gc.title = ch ? (ch.title + ' · ' + ch.place) : '무한 생존'; }
+    syncMood();
 
     /* 생존 수치 */
     var vmap = { hp: [S.hp, d.hpMax], bat: [S.bat, d.batMax], pur: [S.pur, 100] };
@@ -273,6 +275,24 @@
     $('sceneImg').style.filter = S.buff.mult > 1
       ? 'saturate(1.2) contrast(1.06) brightness(1.04)'
       : '';
+  }
+
+  /* ================= 배경 무드 (챕터 구간) ================= */
+  function syncMood() {
+    var m = S.chap <= 3 ? 'bunker' : (S.chap <= 5 ? 'neon' : 'sky');
+    if (m === lastMood) return;
+    lastMood = m;
+    var app = $('app');
+    if (app) app.setAttribute('data-mood', m);
+    var lab = $('moodName');
+    if (lab) {
+      lab.textContent = m === 'bunker' ? '지하 4층 · 벙커 77'
+        : m === 'neon' ? '네온 지상 · 사거리'
+          : (S.chap >= 7 ? '궤도 · 정거장 07' : '상층 · 스카이 브릿지');
+      lab.classList.remove('flash');
+      void lab.offsetWidth;
+      lab.classList.add('flash');
+    }
   }
 
   function updateTabDots() {
@@ -523,14 +543,16 @@
   /* ---------- 기지 ---------- */
   function renderMissions() {
     var list = K.missionState(S, Date.now());
+    var mult = K.missionScaleOf(S);
     var html = '<div class="card mission"><div class="spread"><b style="font-size:12px">오늘의 임무</b>' +
-      '<span class="tag amber">자정 리셋</span></div><div class="mislist">';
+      '<span class="tag amber">DAY·Lv 보상 ×' + mult.toFixed(2) + '</span></div><div class="mislist">';
     list.forEach(function (m) {
       var ic = m.id === 'm_crit' || m.id === 'm_raid' ? 'shield' : m.id === 'm_buy' ? 'up' : m.id === 'm_item' ? 'bag' : 'exp';
       html += '<div class="mis ' + (m.done ? 'done' : '') + ' ' + (m.claimed ? 'claimed' : '') + '">' +
         '<div class="mi">' + ico(ic) + '</div>' +
         '<div class="mb"><div class="mn">' + esc(m.name) + '</div>' +
         '<div class="md">' + esc(m.desc) + '</div>' +
+        '<div class="md mrew">' + miniReward(m.reward) + '<span class="cost">' + ico('star') + 'XP ' + m.xp + '</span></div>' +
         '<div class="mp"><i style="width:' + pct(m.cur, m.n).toFixed(1) + '%"></i></div></div>' +
         '<div class="mr">' + (m.claimed ? '<span class="tag">✓</span>' :
           (m.done ? '<button class="btn sm primary" data-act="claim" data-mid="' + m.id + '">수령</button>' :
@@ -649,6 +671,15 @@
     return html;
   }
 
+  function miniReward(rew) {
+    var out = '';
+    for (var k in rew) {
+      var ric = (RES.filter(function (r) { return r.k === k; })[0] || { icon: 'scrap' }).icon;
+      out += '<span class="cost">' + ico(ric) + fmt(rew[k]) + '</span>';
+    }
+    return out;
+  }
+
   function rewardHtml(gained) {
     var out = '';
     for (var k in gained) {
@@ -694,7 +725,7 @@
       if (it) {
         html += '<button class="slot filled r' + it.tier + '" data-act="unequip" data-slot="' + slot.id + '">' +
           '<span class="sl">' + slot.name + '</span>' +
-          '<span class="so">' + esc(it.name) + '</span>' +
+          '<span class="so">' + esc(it.name) + (it.plus ? ' <b class="pl">+' + it.plus + '</b>' : '') + '</span>' +
           '<span class="st">' + statLine(it) + '</span></button>';
       } else {
         html += '<div class="slot"><span class="sl">' + slot.name + '</span>' + ico(slot.icon) +
@@ -703,17 +734,31 @@
     });
     html += '</div>';
 
+    html += '<div class="tiny dim" style="margin-top:8px;line-height:1.5">장비 강화 +1당 스탯 <b style="color:var(--cyan)">+12%</b> (최대 +' + C.upgrade.max + ') · 리롤은 옵션 수치 재추첨 (최대 ' + C.upgrade.rerollMax + '회)</div>';
+
     var inv = S.inv.slice().sort(function (a, b) { return b.score - a.score; });
     if (inv.length) {
       html += '<div class="spread" style="margin-top:9px"><span class="tiny dim">보관함 ' + inv.length + '/16</span>' +
         '<button class="btn sm" data-act="clean">약한 장비 정리</button></div><div class="inv" style="margin-top:6px">';
       inv.forEach(function (it) {
         var eq = K.isEquipped(S, it.uid);
-        html += '<button class="item r' + it.tier + (eq ? ' eq' : '') + '" data-act="equip" data-uid="' + it.uid + '">' +
+        var plus = it.plus || 0;
+        var maxed = plus >= C.upgrade.max;
+        var ucost = K.upgradeCost(S, it);
+        var rcost = K.rerollCost(S, it);
+        var canUp = !maxed && K.canAfford(S, ucost);
+        var canRr = (it.rolls || 0) < C.upgrade.rerollMax && K.canAfford(S, rcost);
+        html += '<div class="item r' + it.tier + (eq ? ' eq' : '') + '" data-act="equip" data-uid="' + it.uid + '">' +
           (eq ? '<span class="eqmark">장착</span>' : '') +
-          '<span class="in">' + esc(it.name) + '</span>' +
+          '<span class="in">' + esc(it.name) + (plus ? ' <b class="pl">+' + plus + '</b>' : '') + '</span>' +
           '<span class="is">' + statLine(it) + '</span>' +
-          '<span class="im">' + C.rarity[it.tier].name + ' · ' + statScore(it) + '</span></button>';
+          '<span class="im">' + C.rarity[it.tier].name + ' · ' + statScore(it) + (it.rolls ? ' · 리롤 ' + it.rolls : '') + '</span>' +
+          '<span class="irow">' +
+          '<button class="ibtn' + (canUp ? ' on' : '') + '" data-act="upitem" data-uid="' + it.uid + '"' + (canUp ? '' : ' disabled') + '>강화 ' +
+          (maxed ? 'MAX' : costMini(ucost)) + '</button>' +
+          '<button class="ibtn" data-act="reroll" data-uid="' + it.uid + '"' + (canRr ? '' : ' disabled') + '>리롤 ' +
+          ((it.rolls || 0) >= C.upgrade.rerollMax ? '한도' : costMini(rcost)) + '</button>' +
+          '</span></div>';
       });
       html += '</div>';
     } else {
@@ -730,9 +775,18 @@
     return html;
   }
 
+  function costMini(cost) {
+    var out = '';
+    for (var k in cost) {
+      var ric = (RES.filter(function (r) { return r.k === k; })[0] || { icon: 'scrap' }).icon;
+      out += '<span class="cm">' + ico(ric) + fmt(cost[k]) + '</span>';
+    }
+    return out;
+  }
+
   function statLine(it) {
-    var out = [];
-    for (var k in it.stats) out.push(C.statNames[k] + ' +' + it.stats[k] + (C.statUnits[k] || ''));
+    var st = K.itemStats(it), out = [];
+    for (var k in st) out.push(C.statNames[k] + ' +' + st[k] + (C.statUnits[k] || ''));
     return out.join(' · ');
   }
   function statScore(it) { return '전투력 ' + Math.round(it.score * 10); }
@@ -824,6 +878,18 @@
       if (!sk.ok) { A.play('deny'); toast(sk.reason || '불가', 'warn'); }
     } else if (act === 'equip') {
       K.equipItem(S, el.getAttribute('data-uid'), ev);
+    } else if (act === 'upitem') {
+      var up = K.upItem(S, el.getAttribute('data-uid'), ev);
+      if (!up.ok) { A.play('deny'); toast(up.reason || '불가', 'warn'); }
+      else { A.play('upgrade'); toast('장비 강화 +' + up.plus + ' · 스탯 +' + (up.plus * 12) + '%', 'up', 'up'); }
+    } else if (act === 'reroll') {
+      var rr = K.rerollItem(S, el.getAttribute('data-uid'), ev);
+      if (!rr.ok) { A.play('deny'); toast(rr.reason || '불가', 'warn'); }
+      else {
+        A.play('item');
+        toast('옵션 리롤 · 전투력 ' + Math.round(rr.before * 10) + ' → ' + Math.round(rr.after * 10),
+          rr.after >= rr.before ? 'up' : 'warn', 'star');
+      }
     } else if (act === 'unequip') {
       var slot = el.getAttribute('data-slot');
       if (S.eq[slot]) { S.eq[slot] = null; A.play('click'); }
@@ -902,19 +968,28 @@
           break;
         case 'raidAlert':
           A.play('raid');
-          showRaidBanner();
-          showRaidGame(e.endsAt);
-          toast('습격 경보! 게이지가 노란 존에 올 때 발사', 'warn', 'shield');
+          showRaidBanner(e.boss);
+          if (aimOn()) {
+            showRaidGame(e.endsAt, e.boss);
+            toast(e.boss ? '정예 습격! 2단 조준으로 두 번 맞춰' : '습격 경보! 게이지가 노란 존에 올 때 발사', 'warn', 'shield');
+          } else {
+            toast(e.boss ? '정예 습격! 자동 방어로 전환' : '습격 경보! 자동 방어로 전환', 'warn', 'shield');
+          }
           shake();
+          break;
+        case 'raidPhase':
+          A.play('warn');
+          toast('정예 습격 — 2단 조준! 한 번 더', 'warn', 'shield');
+          raidPhase2(e.endsAt);
           break;
         case 'raid':
           hideRaidGame();
           if (e.won) {
             A.play('upgrade');
-            toast('습격 격퇴 · 고철 +' + e.loot, 'up', 'shield');
+            toast((e.boss ? (e.crit ? '정예 크리티컬 격퇴!' : '정예 격퇴!') : '습격 격퇴') + ' · 고철 +' + e.loot, 'up', 'shield');
           } else {
             A.play('damage');
-            toast('습격 피해 · 체력 -' + e.dmg, 'warn', 'hp');
+            toast((e.boss ? '정예 습격 피해' : '습격 피해') + ' · 체력 -' + e.dmg, 'warn', 'hp');
             shake();
           }
           break;
@@ -950,6 +1025,10 @@
         case 'item':
           A.play('item');
           break;
+        case 'upitem':
+          break;
+        case 'reroll':
+          break;
         case 'equip':
           A.play('click');
           break;
@@ -971,19 +1050,19 @@
     }
   }
 
-  function showRaidBanner() {
+  function showRaidBanner(boss) {
     var old = document.querySelector('.raidden');
     if (old) old.remove();
     var el = document.createElement('div');
-    el.className = 'raidden';
-    el.textContent = '⚠ 습격 경보 — 터렛 가동';
+    el.className = 'raidden' + (boss ? ' boss' : '');
+    el.textContent = boss ? '⚠ 상층부 정예 습격 — 2단 조준' : '⚠ 습격 경보 — 터렛 가동';
     $('scene').appendChild(el);
-    setTimeout(function () { if (el.parentNode) el.remove(); }, 3200);
+    setTimeout(function () { if (el.parentNode) el.remove(); }, boss ? 4600 : 4200);
   }
 
-  /* ---------- 3초 타이밍 방어 미니게임 ---------- */
+  /* ---------- 4.2초 타이밍 방어 미니게임 (정예는 2단) ---------- */
   var raidMini = null, raidRaf = 0, raidT0 = 0, raidEnd = 0, raidLock = false;
-  var RAID_PERIOD = 1150, RAID_ZONE = 26;
+  var RAID_PERIOD = 1150, RAID_ZONE = 26, RAID_MS = 4200;
 
   function raidPos() {
     var t = (Date.now() - raidT0) % RAID_PERIOD;
@@ -992,16 +1071,17 @@
     return p * 100;
   }
 
-  function showRaidGame(endsAt) {
+  function showRaidGame(endsAt, boss) {
     hideRaidGame();
     raidLock = false;
+    RAID_PERIOD = 1150;
     raidT0 = Date.now();
-    raidEnd = endsAt || (raidT0 + 3200);
+    raidEnd = endsAt || (raidT0 + RAID_MS);
     var el = document.createElement('div');
-    el.className = 'raidmini';
-    el.innerHTML = '<div class="rm-h">습격 경보 · 터렛 수동 조준</div>' +
+    el.className = 'raidmini' + (boss ? ' boss' : '');
+    el.innerHTML = '<div class="rm-h">' + (boss ? '정예 습격 · 2단 조준' : '습격 경보 · 터렛 수동 조준') + '</div>' +
       '<div class="rm-track"><i class="rm-zone"></i><i class="rm-cur"></i></div>' +
-      '<div class="rm-foot"><span class="rm-t">3.0</span><button class="rm-fire">발사!</button></div>';
+      '<div class="rm-foot"><span class="rm-t">4.0</span><button class="rm-fire">발사!</button></div>';
     $('scene').appendChild(el);
     raidMini = el;
     el.querySelector('.rm-fire').addEventListener('click', function (ev) {
@@ -1010,6 +1090,19 @@
       fireRaid();
     });
     tickRaid();
+  }
+
+  /* 정예 2단: 미니게임을 유지한 채 게이지를 다시 돌린다 */
+  function raidPhase2(endsAt) {
+    if (!raidMini) return;
+    raidLock = false;
+    RAID_PERIOD = 980;
+    raidT0 = Date.now();
+    raidEnd = endsAt || (Date.now() + 3000);
+    raidMini.classList.add('phase2');
+    var h = raidMini.querySelector('.rm-h');
+    if (h) h.textContent = '정예 습격 · 2단 조준 — 한 번 더!';
+    if (!raidRaf) tickRaid();
   }
 
   function tickRaid() {
@@ -1042,11 +1135,17 @@
     }
     var ev = [];
     var r = K.raidStrike(S, Date.now(), ev);
-    hideRaidGame();
-    if (r.ok) {
+    if (!r.ok) { hideRaidGame(); return; }
+    if (r.phase === 2) {
       A.play('crit');
-      toast('크리티컬 명중! 피해 0 · 고철 +' + r.loot, 'up', 'shield');
+      handleEvents(ev);
+      save();
+      updateHUD(true);
+      return;              /* 2단: 미니게임 유지 */
     }
+    hideRaidGame();
+    A.play('crit');
+    toast(r.boss ? '정예 크리티컬 명중! 고철 +' + r.loot : '크리티컬 명중! 피해 0 · 고철 +' + r.loot, 'up', 'shield');
     handleEvents(ev);
     save();
     updateHUD(true);
@@ -1071,11 +1170,18 @@
 
   function showChoice(evt) {
     if (!evt || !evt.choices) return;
-    var body = '<div class="tiny dim">' + esc(evt.text) + '</div><div class="choicewrap">';
+    var z = S.expChoiceZone ? K.zoneById(S.expChoiceZone) : null;
+    var sc = K.choiceScale(S, z);
+    var body = '<div class="tiny dim">' + esc(evt.text) + '</div>' +
+      (sc > 1.01 ? '<div class="tiny" style="color:var(--cyan)">' + (z ? esc(z.name) : '현재 구역') + ' · 보상 배율 ×' + sc.toFixed(2) + '</div>' : '') +
+      '<div class="choicewrap">';
     evt.choices.forEach(function (c, i) {
+      var hint = typeof c.hint === 'function'
+        ? c.hint(function (v) { return Math.max(1, Math.round(v * sc)); })
+        : c.hint;
       body += '<button class="choicebtn ' + (c.risk || '') + '" data-choice="' + i + '">' +
         '<span class="cl">' + esc(c.label) + '</span>' +
-        '<span class="ch">' + esc(c.hint) + '</span>' +
+        '<span class="ch">' + esc(hint) + '</span>' +
         (c.costRation ? '<span class="cc">' + ico('ration') + '배급 -' + c.costRation + '</span>' : '') +
         '</button>';
     });
@@ -1250,18 +1356,35 @@
   }
 
   /* ================= 설정 ================= */
+  function aimOn() { return S.settings.manualAim !== false; }
+  function setManualAim(on) {
+    S.settings.manualAim = !!on;
+    var b = $('btnAim');
+    if (b) {
+      b.classList.toggle('on', !!on);
+      b.classList.toggle('off', !on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.title = on ? '수동 조준 ON' : '수동 조준 OFF (자동 방어)';
+    }
+    save();
+    renderSettings();
+  }
+
   function renderSettings() {
     if ($('modal').hidden) return;
     if ($('modalTitle').textContent !== '설정') return;
     var body = '<div class="spread"><span>사운드</span><button class="btn sm" id="setSound">' + (S.settings.muted ? 'OFF' : 'ON') + '</button></div>' +
+      '<div class="spread"><span>수동 조준</span><button class="btn sm" id="setAim">' + (aimOn() ? 'ON' : 'OFF') + '</button></div>' +
+      '<div class="tiny dim">끄면 습격이 자동 방어로 처리됩니다. 4.2초 타이밍은 그대로 동작합니다.</div>' +
       '<div class="hr"></div>' +
-      '<div class="tiny dim">버전 0.9.2 · 웹 프로토타입 (2차 개선)<br>아트·사운드 절차 생성 · ' + esc(C.credit) + '</div>' +
+      '<div class="tiny dim">버전 0.9.3 · 웹 프로토타입 (3차 개선)<br>아트·사운드 절차 생성 · ' + esc(C.credit) + '</div>' +
       '<div class="hr"></div>' +
       '<div class="tiny" style="color:var(--red)">데이터 초기화</div>' +
       '<div class="tiny dim">모든 진행 상황이 사라집니다.</div>' +
       '<button class="btn danger wide" id="btnReset">처음부터 다시 시작</button>';
     $('modalBody').innerHTML = body;
     $('setSound').addEventListener('click', function () { setMuted(!S.settings.muted); });
+    $('setAim').addEventListener('click', function () { setManualAim(!aimOn()); A.play('click'); });
     $('btnReset').addEventListener('click', function () {
       modal('정말 초기화?', '<div class="tiny">벙커 77의 모든 기록이 삭제됩니다. 되돌릴 수 없습니다.</div>',
         [
@@ -1509,6 +1632,7 @@
   /* ================= 초기화 ================= */
   function init() {
     S = load();
+    if (S.settings.manualAim === undefined) S.settings.manualAim = true;
     cv = $('actors');
     cx = cv.getContext('2d');
     preloadSprites();
@@ -1521,6 +1645,15 @@
     A.setMuted(!!S.settings.muted);
     $('btnMute').innerHTML = ico(S.settings.muted ? 'mute' : 'sound');
     $('btnMute').classList.toggle('muted', !!S.settings.muted);
+    /* 오프라인 정산 전에 save()를 부르지 않도록 버튼 상태만 직접 반영 */
+    var aimBtn = $('btnAim');
+    aimBtn.innerHTML = ico('aim');
+    aimBtn.classList.toggle('on', aimOn());
+    aimBtn.classList.toggle('off', !aimOn());
+    aimBtn.setAttribute('aria-pressed', aimOn() ? 'true' : 'false');
+    aimBtn.title = aimOn() ? '수동 조준 ON' : '수동 조준 OFF (자동 방어)';
+    lastMood = '';
+    syncMood();
 
     /* 첫 실행 */
     if (!S.flags.seenBoot) {
@@ -1572,6 +1705,12 @@
     $('goalBar').addEventListener('click', function () { setTab('log'); openSheet(); });
     $('idcard').addEventListener('click', function () { setTab('up'); openSheet(); });
     $('btnMute').addEventListener('click', function () { unlockAudio(); setMuted(!S.settings.muted); A.play('click'); });
+    $('btnAim').addEventListener('click', function () {
+      unlockAudio();
+      setManualAim(!aimOn());
+      A.play('click');
+      toast(aimOn() ? '수동 조준 ON — 경보 시 직접 발사' : '수동 조준 OFF — 자동 방어로 처리', '', 'shield');
+    });
     $('btnMenu').addEventListener('click', openSettings);
     $('modalX').addEventListener('click', closeModal);
     document.querySelectorAll('#tabs .tab').forEach(function (b) {
@@ -1610,6 +1749,7 @@
     window.__CSG = {
       S: S, K: K, C: C, save: save, setTab: setTab, openSheet: openSheet, closeSheet: closeSheet,
       showChoice: showChoice, roomFx: renderRoomFx, strike: fireRaid, raidGame: showRaidGame,
+      upgrade: function (uid) { var ev = []; var r = K.upItem(S, uid, ev); handleEvents(ev); save(); renderSheet(); updateHUD(true); return r; },
       refresh: function () { updateHUD(true); renderSheet(); }
     };
   }

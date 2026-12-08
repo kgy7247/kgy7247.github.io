@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=20261209014642">
+<link rel="stylesheet" href="style.css?v=20261209073228">
 </head>
 <body>
 
@@ -135,6 +135,12 @@
     <symbol id="i-plus" viewBox="0 0 24 24">
       <path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/>
     </symbol>
+    <symbol id="i-aim" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+      <rect x="11" y="1" width="2" height="4"/><rect x="11" y="19" width="2" height="4"/>
+      <rect x="1" y="11" width="4" height="2"/><rect x="19" y="11" width="4" height="2"/>
+      <rect x="11" y="11" width="2" height="2"/>
+    </symbol>
     <symbol id="i-shield" viewBox="0 0 24 24">
       <path d="M12 2 4 5v7c0 5 8 10 8 10s8-5 8-10V5z"/>
     </symbol>
@@ -200,6 +206,13 @@
 <div class="app" id="app" data-tab="base">
   <section class="scene" id="scene">
     <img class="scene-img" id="sceneImg" src="cutaway.jpg" alt="폐허 속 지하 벙커 77의 단면">
+    <div class="mood" id="mood" aria-hidden="true">
+      <span class="md md-fog"></span>
+      <span class="md md-dust"></span>
+      <span class="md md-rain"></span>
+      <span class="md md-stars"></span>
+      <span class="md md-pulse"></span>
+    </div>
     <div class="scene-tint"></div>
     <canvas class="actors" id="actors"></canvas>
     <div class="roomfx" id="roomfx"></div>
@@ -214,6 +227,7 @@
         <div class="daybox"><span>DAY</span><b id="dayNum">001</b></div>
       </div>
       <div class="hud-btns">
+        <button class="iconbtn" id="btnAim" aria-label="수동 조준 켜기/끄기" aria-pressed="true"><svg class="ico"><use href="#i-aim"></use></svg></button>
         <button class="iconbtn" id="btnMute" aria-label="소리 켜기/끄기"><svg class="ico"><use href="#i-sound"></use></svg></button>
         <button class="iconbtn" id="btnMenu" aria-label="설정"><svg class="ico"><use href="#i-gear"></use></svg></button>
       </div>
@@ -224,6 +238,7 @@
       <span class="goalbar-t" id="goalText">불러오는 중…</span>
       <span class="goalbar-n" id="goalNum">0/1</span>
     </button>
+    <span class="moodtag" id="moodName">지하 4층 · 벙커 77</span>
 
     <div class="floors" id="floors"></div>
     <div class="roomtags" id="roomtags"></div>
@@ -276,10 +291,10 @@
 
 <noscript><p style="padding:20px;color:#eee">이 게임은 자바스크립트가 필요합니다.</p></noscript>
 
-<script src="content.js?v=20261209014642"></script>
-<script src="core.js?v=20261209014642"></script>
-<script src="sprites.js?v=20261209014642"></script>
-<script src="audio.js?v=20261209014642"></script>
-<script src="ui.js?v=20261209014642"></script>
+<script src="content.js?v=20261209073228"></script>
+<script src="core.js?v=20261209073228"></script>
+<script src="sprites.js?v=20261209073228"></script>
+<script src="audio.js?v=20261209073228"></script>
+<script src="ui.js?v=20261209073228"></script>
 </body>
 </html>

@@ -113,6 +113,14 @@
     },
     statUnits: { atk: '', hp: '', def: '%', prod: '%', luck: '%', spd: '%' },
 
+    /* ---------------- 장비 강화(3차): +1~+5 = 스탯 +12%/단계, 옵션 리롤 = 네온셀 ---------------- */
+    upgrade: {
+      max: 5, per: 0.12,
+      scrapBase: 16, scrapPerTier: 10, scrapGrowth: 1.72,
+      cellBase: 1, cellPerTier: 0.5, cellGrowth: 1.55,
+      rerollBase: 8, rerollPerTier: 5, rerollGrowth: 1.35, rerollMax: 12
+    },
+
     /* ---------------- 탐색 구역 ---------------- */
     zones: [
       {
@@ -222,7 +230,7 @@
         choices: [
           {
             label: '강제 돌파', risk: 'high',
-            hint: '성공 60% · 데이터칩 +2, 고철 +45 / 실패 시 체력 -16',
+            hint: function (S) { return '성공 60% · 데이터칩 +' + S(2) + ', 고철 +' + S(45) + ' / 실패 시 체력 -16'; },
             outcomes: [
               { p: 0.6, gain: { chip: 2, scrap: 45 }, text: '잠금 장치가 터지며 금고가 열렸다. 안쪽 공기는 아직 차갑다.' },
               { p: 0.4, gain: { scrap: 6 }, hp: -16, text: '경보음이 울리고 방전이 튀었다. 손을 태우고 겨우 빠져나왔다.' }
@@ -230,7 +238,7 @@
           },
           {
             label: '우회한다', risk: 'low',
-            hint: '고철 +14 확정',
+            hint: function (S) { return '고철 +' + S(14) + ' 확정'; },
             outcomes: [
               { p: 1, gain: { scrap: 14 }, text: '금고는 두고 옆 창고만 털었다. 안전한 선택.' }
             ]
@@ -243,7 +251,7 @@
         choices: [
           {
             label: '구조한다', risk: 'mid',
-            hint: '배급 -2 · 경험치 +40, 고철 +12, 배급 +2',
+            hint: function (S) { return '배급 -2 · 경험치 +' + S(40) + ', 고철 +' + S(12) + ', 배급 +' + S(2); },
             costRation: 2,
             outcomes: [
               { p: 1, gain: { scrap: 12, ration: 2 }, xp: 40, text: '잔해를 들어냈다. 그는 벙커 77 좌표를 적어주고 사라졌다.' }
@@ -251,7 +259,7 @@
           },
           {
             label: '배낭을 약탈한다', risk: 'high',
-            hint: '고철 +48, 배급 +3, 네온셀 +8 · 체력 -6',
+            hint: function (S) { return '고철 +' + S(48) + ', 배급 +' + S(3) + ', 네온셀 +' + S(8) + ' · 체력 -6'; },
             outcomes: [
               { p: 1, gain: { scrap: 48, ration: 3, cell: 8 }, hp: -6, text: '배낭을 챙겨 돌아섰다. 루나가 아무 말도 하지 않았다.' }
             ]
@@ -264,14 +272,14 @@
         choices: [
           {
             label: '숨는다', risk: 'low',
-            hint: '고철 +10 확정',
+            hint: function (S) { return '고철 +' + S(10) + ' 확정'; },
             outcomes: [
               { p: 1, gain: { scrap: 10 }, text: '폐차 더미에 엎드려 숨을 죽였다. 렌즈가 스쳐 지나갔다.' }
             ]
           },
           {
             label: '기습한다', risk: 'high',
-            hint: '성공 50% · 데이터칩 +2, 고철 +36 / 실패 시 체력 -20',
+            hint: function (S) { return '성공 50% · 데이터칩 +' + S(2) + ', 고철 +' + S(36) + ' / 실패 시 체력 -20'; },
             outcomes: [
               { p: 0.5, gain: { chip: 2, scrap: 36 }, text: '등 뒤에서 내려쳤다. 추적자가 무릎을 꿇으며 코어를 토해냈다.' },
               { p: 0.5, hp: -20, gain: { scrap: 8 }, text: '렌즈가 먼저 움직였다. 갈비뼈가 울리고 안개를 뚫고 도망쳤다.' }
@@ -285,7 +293,7 @@
         choices: [
           {
             label: '뜯어서 뒤진다', risk: 'mid',
-            hint: '성공 65% · 배급 +3, 체력 +10 / 실패 시 체력 -10',
+            hint: function (S) { return '성공 65% · 배급 +' + S(3) + ', 체력 +' + S(10) + ' / 실패 시 체력 -10'; },
             outcomes: [
               { p: 0.65, gain: { ration: 3 }, hp: 10, text: '붕대와 정제를 챙겼다. 상처에 감으니 숨이 쉬어졌다.' },
               { p: 0.35, hp: -10, text: '부식된 선반이 무너져 내렸다. 유리 조각이 팔을 그었다.' }
@@ -293,7 +301,7 @@
           },
           {
             label: '그냥 지나친다', risk: 'low',
-            hint: '네온셀 +10 확정',
+            hint: function (S) { return '네온셀 +' + S(10) + ' 확정'; },
             outcomes: [
               { p: 1, gain: { cell: 10 }, text: '캐비닛은 두고 복도 끝 배터리만 챙겼다.' }
             ]
@@ -306,7 +314,7 @@
         choices: [
           {
             label: '해킹한다', risk: 'high',
-            hint: '성공 55% · 데이터칩 +2, 경험치 +35 / 실패 시 전력 -25, 체력 -8',
+            hint: function (S) { return '성공 55% · 데이터칩 +' + S(2) + ', 경험치 +' + S(35) + ' / 실패 시 전력 -25, 체력 -8'; },
             outcomes: [
               { p: 0.55, gain: { chip: 2 }, xp: 35, text: '방화벽이 열렸다. 6년 전 도시 기록 일부가 흘러나왔다.' },
               { p: 0.45, hp: -8, bat: -25, text: '역추적이 걸렸다. 단말기가 타 버리며 감전됐다.' }
@@ -314,7 +322,7 @@
           },
           {
             label: '분해한다', risk: 'low',
-            hint: '네온셀 +12 확정',
+            hint: function (S) { return '네온셀 +' + S(12) + ' 확정'; },
             outcomes: [
               { p: 1, gain: { cell: 12 }, text: '케이스를 뜯어 배터리와 구리선을 챙겼다.' }
             ]
@@ -327,7 +335,7 @@
         choices: [
           {
             label: '뛰어넘는다', risk: 'high',
-            hint: '성공 60% · 고철 +34, 경험치 +25 / 실패 시 체력 -22',
+            hint: function (S) { return '성공 60% · 고철 +' + S(34) + ', 경험치 +' + S(25) + ' / 실패 시 체력 -22'; },
             outcomes: [
               { p: 0.6, gain: { scrap: 34 }, xp: 25, text: '세 걸음 만에 반대편에 착지했다. 다리가 뒤에서 무너졌다.' },
               { p: 0.4, hp: -22, gain: { scrap: 6 }, text: '발이 미끄러졌다. 난간을 잡고 겨우 매달려 올라왔다.' }
@@ -335,9 +343,93 @@
           },
           {
             label: '돌아간다', risk: 'low',
-            hint: '고철 +8 확정',
+            hint: function (S) { return '고철 +' + S(8) + ' 확정'; },
             outcomes: [
               { p: 1, gain: { scrap: 8 }, text: '먼 길을 돌았다. 다리는 무사하다.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'skyloft', icon: 'skyway', title: '상층부 옥상 정원',
+        text: '구름 위 옥상 정원. 자동 급수 장치가 아직 돌아가고, 탱크에는 물이 절반쯤 남아 있다. 사이렌 소리가 점점 가까워진다.',
+        choices: [
+          {
+            label: '급수 밸브를 연다', risk: 'mid',
+            hint: function (S) { return '성공 70% · 배급 +' + S(4) + ', 체력 +' + S(14) + ' / 실패 시 체력 -8, 배급 +1'; },
+            outcomes: [
+              { p: 0.7, gain: { ration: 4 }, hp: 14, text: '탱크를 통째로 배낭에 부었다. 6년 만의 깨끗한 물맛.' },
+              { p: 0.3, gain: { ration: 1 }, hp: -8, text: '밸브가 튀어 탱크가 터졌다. 젖은 몸으로 계단을 내려왔다.' }
+            ]
+          },
+          {
+            label: '정원을 지나친다', risk: 'low',
+            hint: function (S) { return '네온셀 +' + S(14) + ' 확정'; },
+            outcomes: [
+              { p: 1, gain: { cell: 14 }, text: '관수 펌프의 셀만 뽑아 챙겼다. 정원은 다음 사람 몫으로 남겼다.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'relay', icon: 'orbit', title: '궤도 중계 안테나',
+        text: '정거장 외벽에 붙은 중계 안테나. 주파수를 맞추면 궤도 기록이 흘러나올 것 같다. 전력이 급격히 빨려 들어간다.',
+        choices: [
+          {
+            label: '신호를 증폭한다', risk: 'high',
+            hint: function (S) { return '성공 50% · 데이터칩 +' + S(3) + ', 경험치 +' + S(60) + ' / 실패 시 전력 -30, 체력 -12'; },
+            outcomes: [
+              { p: 0.5, gain: { chip: 3 }, xp: 60, text: '궤도 로그가 쏟아졌다. 여명 프로토콜의 이전 버전이었다.' },
+              { p: 0.5, hp: -12, bat: -30, text: '과부하가 역류해 벙커 전력이 꺼졌다. 손이 타들어갔다.' }
+            ]
+          },
+          {
+            label: '배터리 팩만 뜯는다', risk: 'low',
+            hint: function (S) { return '네온셀 +' + S(18) + ' 확정'; },
+            outcomes: [
+              { p: 1, gain: { cell: 18 }, text: '안테나를 분해해 배터리 팩만 회수했다. 신호는 미련 없이 껐다.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'husk', icon: 'mech', title: '폐허 격납고 드론 잔해',
+        text: '무너진 격납고에 옛 정찰 드론 서너 기가 기대어 있다. 하나는 아직 코어가 푸르게 맥박친다.',
+        choices: [
+          {
+            label: '코어에 직결한다', risk: 'high',
+            hint: function (S) { return '성공 55% · 코어 +1, 고철 +' + S(55) + ' / 실패 시 체력 -18, 전력 -20'; },
+            outcomes: [
+              { p: 0.55, gain: { core: 1, scrap: 55 }, text: '코어가 손끝에서 울렸다. 드론들이 일제히 고개를 숙였다.' },
+              { p: 0.45, hp: -18, bat: -20, text: '남은 전하가 한꺼번에 터졌다. 격납고 철문을 붙잡고 버텼다.' }
+            ]
+          },
+          {
+            label: '부품만 긁어모은다', risk: 'low',
+            hint: function (S) { return '고철 +' + S(26) + ' 확정'; },
+            outcomes: [
+              { p: 1, gain: { scrap: 26 }, text: '날개와 프레임을 뜯어 고철로 챙겼다. 코어는 건드리지 않았다.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'siren', icon: 'street', title: '울리는 네온 경보 구역',
+        text: '꺼진 줄 알았던 경보탑이 다시 울린다. 소리를 따라 추적자들이 몰려올지도 모른다. 탑 아래에는 부품 상자가 쌓여 있다.',
+        choices: [
+          {
+            label: '경보를 역이용한다', risk: 'high',
+            hint: function (S) { return '성공 60% · 고철 +' + S(60) + ', 데이터칩 +' + S(1) + ' / 실패 시 체력 -14'; },
+            outcomes: [
+              { p: 0.6, gain: { scrap: 60, chip: 1 }, text: '경보를 반대편으로 돌려 추적자를 유인하고 상자를 비웠다.' },
+              { p: 0.4, hp: -14, gain: { scrap: 10 }, text: '추적자가 먼저 도착했다. 상자는 두고 지붕을 넘어 달아났다.' }
+            ]
+          },
+          {
+            label: '조용히 빠져나간다', risk: 'low',
+            hint: function (S) { return '고철 +' + S(12) + ', 네온셀 +' + S(6) + ' 확정'; },
+            outcomes: [
+              { p: 1, gain: { scrap: 12, cell: 6 }, text: '경보를 등지고 골목을 빠져나왔다. 발소리만 남았다.' }
             ]
           }
         ]
@@ -561,6 +653,21 @@
         '습격이다! 문 앞이야!',
         '추적자 접근. 터렛 돌려!',
         '경보. 복도에 뭔가 들어왔어.'
+      ],
+      bossAlert: [
+        '경보 등급 상향! 상층부 정예야 — 한 번으로 안 끝나!',
+        '정예 추적자 접근. 2단 조준으로 두 번 맞춰!',
+        '저건 일반이 아니야. 집중해, 카이.'
+      ],
+      bossWin: [
+        '정예 격퇴. 상층부가 조용해졌어.',
+        '저걸 혼자 잡았어. 기록해둘게.',
+        '코어 조각을 토해냈어. 이건 컸어.'
+      ],
+      bossLose: [
+        '정예에게 문이 뚫렸어! 카이, 상처부터!',
+        '한 단계 위였어. 터렛을 더 올려야 해.',
+        '이긴 줄 알았는데… 물러나, 지금은.'
       ],
       raidWin: [
         '터렛이 알아서 했어. 고마워, 터렛.',

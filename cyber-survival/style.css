@@ -1005,3 +1005,104 @@ body.crit .scene-tint { box-shadow: inset 0 0 130px rgba(255, 60, 48, .4); anima
   .rfx .rl { height: 1.5px; }
   .raidmini { top: 15%; }
 }
+
+/* ================= 3차 개선: 챕터 구간별 배경 무드 ================= */
+.mood { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.mood .md { position: absolute; inset: -20%; display: block; opacity: 0; transition: opacity .8s ease; }
+
+#app[data-mood="bunker"] .md-fog {
+  opacity: .55;
+  background: radial-gradient(62% 46% at 50% 72%, rgba(255, 150, 60, .11), rgba(0, 0, 0, 0) 72%);
+}
+#app[data-mood="bunker"] .md-dust {
+  opacity: .32;
+  background-image: radial-gradient(rgba(255, 196, 128, .55) 1px, transparent 1px);
+  background-size: 47px 47px;
+  animation: dustDrift 24s linear infinite;
+}
+#app[data-mood="neon"] .md-fog {
+  opacity: .5;
+  background:
+    radial-gradient(72% 42% at 50% 88%, rgba(255, 90, 168, .16), rgba(79, 240, 224, .06) 56%, transparent 82%);
+}
+#app[data-mood="neon"] .md-rain {
+  opacity: .45;
+  background-image: repeating-linear-gradient(101deg, rgba(255, 90, 168, .14) 0 1px, transparent 1px 8px);
+  animation: rainFall .6s linear infinite;
+}
+#app[data-mood="sky"] .md-stars {
+  opacity: .7;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20% 18%, #cfe6ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 62% 30%, #a9d8ff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 84% 13%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 37% 9%, #d8f0ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 73% 46%, #bfe4ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 12% 52%, #9fd0ff 50%, transparent 51%);
+  animation: twinkle 6.4s ease-in-out infinite;
+}
+#app[data-mood="sky"] .md-pulse {
+  opacity: .34;
+  background: radial-gradient(82% 58% at 50% 104%, rgba(255, 60, 48, .18), transparent 72%);
+  animation: skyPulse 3.4s ease-in-out infinite;
+}
+@keyframes dustDrift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-46px, -66px, 0); } }
+@keyframes rainFall { from { background-position: 0 0; } to { background-position: -22px 130px; } }
+@keyframes twinkle { 50% { opacity: .34; } }
+@keyframes skyPulse { 50% { opacity: .12; } }
+
+.moodtag {
+  position: absolute; left: 10px; top: 92px; z-index: 11;
+  font-size: 9px; letter-spacing: .4px; color: var(--muted);
+  background: rgba(5, 8, 12, .6);
+  border: 1px solid rgba(53, 80, 95, .6); border-left: 2px solid var(--cyan);
+  padding: 1px 6px; border-radius: 2px; pointer-events: none;
+}
+.moodtag.flash { animation: moodflash 1.8s ease; }
+@keyframes moodflash {
+  0% { color: var(--cyan); box-shadow: 0 0 16px rgba(79, 240, 224, .45); }
+  100% { color: var(--muted); box-shadow: none; }
+}
+
+/* 수동 조준 토글 OFF 표시 */
+.iconbtn { position: relative; }
+.iconbtn.off { color: #5d6a76; border-color: #2a3540; }
+.iconbtn.off::after {
+  content: ''; position: absolute; left: 6px; right: 6px; top: 50%; height: 1px;
+  background: currentColor; transform: rotate(-45deg);
+}
+
+/* ================= 3차 개선: 장비 강화·리롤 버튼 ================= */
+.item { cursor: pointer; }
+.item .pl { color: var(--amber); font-size: 9.5px; }
+.item .irow { display: flex; gap: 4px; margin-top: 4px; }
+.item .ibtn {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  font-size: 9px; padding: 3px 2px;
+  border: 1px solid #2c3b48; border-radius: 3px;
+  background: linear-gradient(180deg, #16222e, #0b1218);
+  color: var(--muted);
+}
+.item .ibtn.on { border-color: var(--amber-dim); color: var(--amber-2); }
+.item .ibtn:disabled { opacity: .4; }
+.item .ibtn .cm { display: inline-flex; align-items: center; gap: 1px; }
+.item .ibtn .cm .ico { width: 9px; height: 9px; opacity: .85; }
+
+/* 일일 미션 보상 미리보기 */
+.mis .mrew { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+.mis .mrew .cost { font-size: 8.5px; padding: 0 3px; }
+.mis .mrew .cost .ico { width: 9px; height: 9px; }
+
+/* ================= 3차 개선: 상층부 정예 습격 ================= */
+.raidden.boss { border-color: #ff9d3c; color: #ffe0b8; box-shadow: 0 0 26px rgba(255, 120, 40, .55); }
+.raidmini.boss { border-color: #ff9d3c; box-shadow: 0 0 34px rgba(255, 120, 40, .5), 0 8px 24px rgba(0, 0, 0, .6); }
+.raidmini.boss .rm-h { color: #ffd7a8; }
+.raidmini.phase2 { animation: raidminiIn .16s ease, bossPulse .8s steps(2) infinite; }
+@keyframes bossPulse { 50% { border-color: #ffd7a8; } }
+
+@media (max-height: 700px) {
+  .moodtag { top: 84px; font-size: 8.5px; }
+}
+@media (max-height: 640px) {
+  .moodtag { top: 74px; display: none; }
+}

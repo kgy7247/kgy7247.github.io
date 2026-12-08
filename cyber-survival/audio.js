@@ -19,6 +19,7 @@
     muted: false,
     musicOn: false,
     music: null,
+    ambient: null,
     noiseBuf: null,
     lastSfx: {}
   };
@@ -54,7 +55,8 @@
   A.setMuted = function (m) {
     A.muted = !!m;
     if (A.master) A.master.gain.value = A.muted ? 0 : 0.75;
-    if (A.muted) A.stopMusic();
+    if (A.muted) { A.stopMusic(); A.stopAmbient(); }
+    else if (A.ctx) A.startAmbient();
   };
 
   /* ---------- 단음 ---------- */
@@ -244,6 +246,74 @@
   A.stopMusic = function () {
     A.musicOn = false;
     if (A.music) { clearTimeout(A.music); A.music = null; }
+  };
+
+  /* ---------- 벙커 앰비언트 (로파이 드론 + 공기 노이즈) ---------- */
+  /* 사용자 첫 터치 뒤 startAmbient()가 호출되고, 음소거·백그라운드 전환에서 멈춘다. */
+  A.startAmbient = function () {
+    if (!A.available || A.muted || A.ambient) return;
+    A.init();
+    if (!A.ctx) return;
+    try {
+      var ctx = A.ctx, t = ctx.currentTime;
+      var out = ctx.createGain();
+      out.gain.setValueAtTime(0.0001, t);
+      out.gain.linearRampToValueAtTime(0.07, t + 4.5);
+      out.connect(A.master);
+
+      var lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 300;
+      lp.Q.value = 1.2;
+      lp.connect(out);
+
+      var nodes = [];
+      var voices = [[55.0, 'sawtooth', 0.42], [82.41, 'sine', 0.30], [110.0, 'triangle', 0.18], [164.81, 'sine', 0.08]];
+      for (var i = 0; i < voices.length; i++) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = voices[i][1];
+        o.frequency.value = voices[i][0];
+        o.detune.value = (i % 2 ? 6 : -5);
+        g.gain.value = voices[i][2];
+        o.connect(g); g.connect(lp);
+        o.start(t);
+        nodes.push(o);
+      }
+      /* 느린 필터 스웰 — 숨쉬는 듯한 벙커 공기 */
+      var lfo = ctx.createOscillator(), lfoG = ctx.createGain();
+      lfo.type = 'sine'; lfo.frequency.value = 0.055;
+      lfoG.gain.value = 105;
+      lfo.connect(lfoG); lfoG.connect(lp.frequency);
+      lfo.start(t);
+      nodes.push(lfo);
+
+      if (A.noiseBuf) {
+        var air = ctx.createBufferSource();
+        air.buffer = A.noiseBuf; air.loop = true;
+        var bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass'; bp.frequency.value = 380; bp.Q.value = 0.7;
+        var ag = ctx.createGain(); ag.gain.value = 0.22;
+        air.connect(bp); bp.connect(ag); ag.connect(out);
+        air.start(t);
+        nodes.push(air);
+      }
+      A.ambient = { out: out, nodes: nodes };
+    } catch (e) { A.ambient = null; }
+  };
+
+  A.stopAmbient = function () {
+    var a = A.ambient;
+    if (!a) return;
+    A.ambient = null;
+    try {
+      var t = A.ctx.currentTime;
+      a.out.gain.cancelScheduledValues(t);
+      a.out.gain.setValueAtTime(Math.max(0.0001, a.out.gain.value), t);
+      a.out.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+      for (var i = 0; i < a.nodes.length; i++) {
+        try { a.nodes[i].stop(t + 0.8); } catch (e2) { }
+      }
+    } catch (e) { }
   };
 
   A.play = function (name) {
