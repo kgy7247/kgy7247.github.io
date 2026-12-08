@@ -1377,7 +1377,7 @@
       '<div class="spread"><span>수동 조준</span><button class="btn sm" id="setAim">' + (aimOn() ? 'ON' : 'OFF') + '</button></div>' +
       '<div class="tiny dim">끄면 습격이 자동 방어로 처리됩니다. 4.2초 타이밍은 그대로 동작합니다.</div>' +
       '<div class="hr"></div>' +
-      '<div class="tiny dim">버전 0.9.3 · 웹 프로토타입 (3차 개선)<br>아트·사운드 절차 생성 · ' + esc(C.credit) + '</div>' +
+      '<div class="tiny dim">버전 0.9.3 · 웹 프로토타입 (3차 개선)<br>' + esc(C.credit) + '</div>' +
       '<div class="hr"></div>' +
       '<div class="tiny" style="color:var(--red)">데이터 초기화</div>' +
       '<div class="tiny dim">모든 진행 상황이 사라집니다.</div>' +
