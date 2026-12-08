@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
 
-  var VER = '?v=20261209c';
+  var VER = '?v=20261209d';
 
   var DEF = {
     kai: {
@@ -16,8 +16,8 @@
       workB: ['kai_work_b.png', 21.0, 81]
     },
     luna: {
-      open:  ['luna_open.png', 22.5, 20],
-      blink: ['luna_blink.png', 22.5, 20]
+      open:  ['luna_open.png', 18.0, 16],
+      blink: ['luna_blink.png', 18.0, 16]
     }
   };
 
