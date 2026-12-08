@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#05070b">
+<meta name="description" content="네온 아포칼립스: 벙커 77 — 폐허가 된 네오서울, 마지막 생존자 카이와 AI 루나의 방치형 생존 게임.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>네온 아포칼립스: 벙커 77</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-drone" viewBox="0 0 24 24">
+      <rect x="9" y="10" width="6" height="5"/><rect x="10" y="15" width="1" height="4"/><rect x="13" y="15" width="1" height="4"/>
+      <rect x="3" y="4" width="7" height="2"/><rect x="3" y="6" width="1" height="4"/><rect x="9" y="6" width="1" height="4"/>
+      <rect x="14" y="4" width="7" height="2"/><rect x="14" y="6" width="1" height="4"/><rect x="20" y="6" width="1" height="4"/>
+      <rect x="9" y="18" width="6" height="1"/>
+    </symbol>
+    <symbol id="i-gen" viewBox="0 0 24 24">
+      <rect x="4" y="7" width="16" height="12" rx="1"/><rect x="7" y="4" width="3" height="3"/><rect x="14" y="4" width="3" height="3"/>
+      <rect x="7" y="10" width="2" height="6" fill="#0a1017"/><rect x="11" y="10" width="6" height="1" fill="#0a1017"/>
+      <rect x="11" y="13" width="6" height="1" fill="#0a1017"/><rect x="11" y="16" width="3" height="1" fill="#0a1017"/>
+    </symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24">
+      <path d="M3 4h18l-7 8v7l-4-2v-5z"/>
+    </symbol>
+    <symbol id="i-turret" viewBox="0 0 24 24">
+      <rect x="3" y="16" width="18" height="5"/><rect x="10" y="9" width="4" height="7"/>
+      <rect x="12" y="4" width="9" height="4"/><rect x="6" y="12" width="4" height="4"/>
+    </symbol>
+    <symbol id="i-cyber" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="5" height="5"/><rect x="16" y="3" width="5" height="5"/>
+      <rect x="3" y="16" width="5" height="5"/><rect x="16" y="16" width="5" height="5"/>
+      <path d="M8 5.5h8M5.5 8v8M18.5 8v8M8 18.5h8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="10" y="10" width="4" height="4"/>
+    </symbol>
+    <symbol id="i-scrap" viewBox="0 0 24 24">
+      <rect x="3" y="14" width="11" height="3"/><rect x="7" y="9" width="13" height="3"/><rect x="4" y="18" width="15" height="2"/>
+      <rect x="6" y="5" width="7" height="2"/>
+    </symbol>
+    <symbol id="i-cell" viewBox="0 0 24 24">
+      <rect x="7" y="5" width="10" height="17" fill="none" stroke="currentColor" stroke-width="2"/>
+      <rect x="10" y="2" width="4" height="3"/>
+      <path d="M13 8l-4 6h3l-1 5 4-6h-3z"/>
+    </symbol>
+    <symbol id="i-ration" viewBox="0 0 24 24">
+      <rect x="5" y="6" width="14" height="15"/><rect x="5" y="3" width="14" height="3"/>
+      <rect x="8" y="10" width="8" height="1" fill="#0a1017"/><rect x="8" y="13" width="5" height="1" fill="#0a1017"/>
+      <rect x="8" y="16" width="7" height="1" fill="#0a1017"/>
+    </symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24">
+      <rect x="6" y="6" width="12" height="12"/><rect x="9" y="9" width="6" height="6" fill="#0a1017"/>
+      <rect x="9" y="2" width="1" height="4"/><rect x="12" y="2" width="1" height="4"/><rect x="15" y="2" width="1" height="4"/>
+      <rect x="9" y="18" width="1" height="4"/><rect x="12" y="18" width="1" height="4"/><rect x="15" y="18" width="1" height="4"/>
+      <rect x="2" y="9" width="4" height="1"/><rect x="2" y="12" width="4" height="1"/><rect x="2" y="15" width="4" height="1"/>
+      <rect x="18" y="9" width="4" height="1"/><rect x="18" y="12" width="4" height="1"/><rect x="18" y="15" width="4" height="1"/>
+    </symbol>
+    <symbol id="i-core" viewBox="0 0 24 24">
+      <path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 8l4 4-4 4-4-4z" fill="#0a1017"/>
+    </symbol>
+    <symbol id="i-hp" viewBox="0 0 24 24">
+      <path d="M12 21S3 14.6 3 9.2A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9 3.2C21 14.6 12 21 12 21z"/>
+    </symbol>
+    <symbol id="i-bat" viewBox="0 0 24 24">
+      <path d="M13 2 4 14h6l-1 8 10-13h-7z"/>
+    </symbol>
+    <symbol id="i-pur" viewBox="0 0 24 24">
+      <path d="M12 3s7 8 7 12a7 7 0 0 1-14 0c0-4 7-12 7-12z"/>
+    </symbol>
+    <symbol id="i-base" viewBox="0 0 24 24">
+      <path d="M3 21V9l9-6 9 6v12z"/><rect x="9" y="15" width="6" height="6" fill="#0a1017"/>
+      <rect x="5" y="10" width="3" height="3" fill="#0a1017"/><rect x="16" y="10" width="3" height="3" fill="#0a1017"/>
+    </symbol>
+    <symbol id="i-exp" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M15.8 8.2 13.2 13 8.2 15.8 10.8 11z"/>
+    </symbol>
+    <symbol id="i-up" viewBox="0 0 24 24">
+      <path d="M12 3 4 12h5v9h6v-9h5z"/>
+    </symbol>
+    <symbol id="i-log" viewBox="0 0 24 24">
+      <rect x="4" y="3" width="16" height="18"/><rect x="7" y="7" width="10" height="1" fill="#0a1017"/>
+      <rect x="7" y="10" width="10" height="1" fill="#0a1017"/><rect x="7" y="13" width="6" height="1" fill="#0a1017"/>
+    </symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24">
+      <path d="M4 9h4l5-4v14l-5-4H4z"/>
+      <path d="M16 8.5a6 6 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24">
+      <path d="M4 9h4l5-4v14l-5-4H4z"/>
+      <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.6" fill="#0a1017"/>
+      <path d="M12 1v4M12 19v4M1 12h4M19 12h4M4.2 4.2 7 7M17 17l2.8 2.8M19.8 4.2 17 7M7 17l-2.8 2.8" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <path d="M6 3l15 9-15 9z"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="4" y="10" width="16" height="11"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/>
+    </symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24">
+      <rect x="4" y="7" width="16" height="14" rx="2"/><rect x="8" y="4" width="8" height="3" fill="none" stroke="currentColor" stroke-width="2"/>
+      <rect x="9" y="12" width="6" height="2" fill="#0a1017"/>
+    </symbol>
+    <symbol id="i-arm" viewBox="0 0 24 24">
+      <path d="M12 2 4 5v7c0 5 8 10 8 10s8-5 8-10V5z"/><path d="M8 11h3l1 3 2-5 2 4h1" fill="none" stroke="#0a1017" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="i-weapon" viewBox="0 0 24 24">
+      <path d="M4 20l3-1 13-13-3-3L4 16z"/><rect x="2" y="18" width="5" height="4" transform="rotate(-45 4.5 20)"/>
+    </symbol>
+    <symbol id="i-armor" viewBox="0 0 24 24">
+      <path d="M12 2 4 5v7c0 5 8 10 8 10s8-5 8-10V5z"/>
+    </symbol>
+    <symbol id="i-module" viewBox="0 0 24 24">
+      <rect x="5" y="5" width="14" height="14"/><rect x="9" y="9" width="6" height="6" fill="#0a1017"/>
+      <rect x="10" y="2" width="1" height="3"/><rect x="13" y="2" width="1" height="3"/>
+      <rect x="10" y="19" width="1" height="3"/><rect x="13" y="19" width="1" height="3"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 2 4 5v7c0 5 8 10 8 10s8-5 8-10V5z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="boot" id="boot">
+  <div class="boot-inner">
+    <div class="boot-logo">벙커 <b>77</b></div>
+    <p>시스템 부팅 중…</p>
+    <div class="boot-bar"><i></i></div>
+  </div>
+</div>
+
+<div class="app" id="app" data-tab="base">
+  <section class="scene" id="scene">
+    <img class="scene-img" id="sceneImg" src="cutaway.jpg" alt="폐허 속 지하 벙커 77의 단면">
+    <div class="scene-tint"></div>
+    <canvas class="actors" id="actors"></canvas>
+    <div class="scene-scan"></div>
+
+    <header class="hud">
+      <button class="idcard" id="idcard" aria-label="카이-07 상세">
+        <span class="portrait"><img src="kai.jpg" alt="카이-07"></span>
+        <span class="idtext"><b>카이-07</b><i id="lvText">Lv.1</i></span>
+      </button>
+      <div class="hud-mid">
+        <div class="daybox"><span>DAY</span><b id="dayNum">001</b></div>
+        <div class="chapchip" id="chapChip">1장 · 잿더미의 아침</div>
+      </div>
+      <div class="hud-btns">
+        <button class="iconbtn" id="btnMute" aria-label="소리 켜기/끄기"><svg class="ico"><use href="#i-sound"></use></svg></button>
+        <button class="iconbtn" id="btnMenu" aria-label="설정"><svg class="ico"><use href="#i-gear"></use></svg></button>
+      </div>
+    </header>
+
+    <button class="goalbar" id="goalBar">
+      <span class="goalbar-k">목표</span>
+      <span class="goalbar-t" id="goalText">불러오는 중…</span>
+      <span class="goalbar-n" id="goalNum">0/1</span>
+    </button>
+
+    <div class="floors" id="floors"></div>
+    <div class="roomtags" id="roomtags"></div>
+
+    <div class="adbtns">
+      <button class="adbtn" id="btnBoost" aria-label="광고 보고 생산 2배">
+        <b>2×</b><span>생산</span><i>AD</i>
+      </button>
+      <button class="adbtn" id="btnSupply" aria-label="광고 보고 긴급 보급">
+        <b>+</b><span>보급</span><i>AD</i>
+      </button>
+    </div>
+
+  </section>
+
+  <div class="dock">
+    <div class="vitals" id="vitals"></div>
+    <div class="resbar" id="resbar"></div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="base"><svg class="ico"><use href="#i-base"></use></svg><b>기지</b></button>
+      <button class="tab" data-tab="exp"><svg class="ico"><use href="#i-exp"></use></svg><b>탐색</b></button>
+      <button class="tab" data-tab="up"><svg class="ico"><use href="#i-up"></use></svg><b>강화</b></button>
+      <button class="tab" data-tab="log"><svg class="ico"><use href="#i-log"></use></svg><b>일지</b></button>
+    </nav>
+  </div>
+
+  <div class="sheet-bg" id="sheetBg"></div>
+  <section class="sheet" id="sheet" aria-hidden="true">
+    <div class="sheet-grip" id="sheetGrip"></div>
+    <div class="sheet-head">
+      <h2 id="sheetTitle">기지</h2>
+      <span class="sub" id="sheetSub"></span>
+      <button class="iconbtn" id="sheetClose" aria-label="닫기"><svg class="ico"><use href="#i-close"></use></svg></button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </section>
+
+  <div class="toasts" id="toasts"></div>
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle">알림</h3>
+        <button class="iconbtn" id="modalX" aria-label="닫기"><svg class="ico"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+</div>
+
+<noscript><p style="padding:20px;color:#eee">이 게임은 자바스크립트가 필요합니다.</p></noscript>
+
+<script src="content.js"></script>
+<script src="core.js"></script>
+<script src="sprites.js"></script>
+<script src="audio.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
