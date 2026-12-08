@@ -103,7 +103,7 @@
       batMax: batMax,
       def: def,
       batDrain: Math.max(0.05, 0.075 + 0.004 * (f.drone + f.turret) - f.gen * 0.005),
-      purRate: -(0.11 + s.day * 0.004) * (1 - Math.min(0.55, f.filter * 0.055)),
+      purRate: -(0.06 + s.day * 0.002) * (1 - Math.min(0.55, f.filter * 0.055)),
       hpDrain: 0.028 - sk.instinct * 0.008,
       eq: eq
     };
@@ -214,7 +214,7 @@
     if (s.res.scrap < 2 || s.res.cell < 1) return { ok: false, reason: '자원 부족' };
     if (s.pur >= 99.5) return { ok: false, reason: '정화 최대' };
     s.res.scrap -= 2; s.res.cell -= 1;
-    var gain = Math.min(100 - s.pur, 22 + s.fac.filter * 2);
+    var gain = Math.min(100 - s.pur, 26 + s.fac.filter * 2);
     s.pur += gain;
     emit(ev, 'purge', { pur: Math.round(gain) });
     return { ok: true, pur: gain };
