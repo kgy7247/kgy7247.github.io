@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><title>probe loading</title></head>
+<body><div id="s">start</div>
+<script type="module">
+  const s = document.getElementById('s');
+  window.__log = [];
+  const log = (m) => { window.__log.push(m); s.textContent = m; document.title = m; };
+  log('module start');
+  try {
+    const px = await import('./engine/pixelcore.js');
+    log('engine ok ' + Object.keys(px).length);
+    window.__pxmod = px;
+  } catch (e) { log('ERR ' + e.message); }
+</script></body></html>
