@@ -310,7 +310,7 @@
     { fac: 'drone', name: '드론 격납고', icon: 'drone', top: 56.6, left: 14.6, w: 62.5, h: 16.4, feet: 72.8, tagTop: 5 },
     { fac: 'filter', name: '정수·수경', icon: 'filter', top: 75.4, left: 14.6, w: 62.5, h: 17.4, feet: 92.6, tagTop: 5 }
   ];
-  var ROOF = { fac: 'turret', name: '방어 터렛', icon: 'turret', top: 1.4, left: 28, w: 30, h: 12.5, feet: 13.5, tagTop: 100 };
+  var ROOF = { fac: 'turret', name: '방어 터렛', icon: 'turret', top: 1.4, left: 28, w: 30, h: 12.5, feet: 13.5, tagTop: 118 };
 
   var FLOORS = [
     { y: 0.348, x0: 0.228, x1: 0.72 },
