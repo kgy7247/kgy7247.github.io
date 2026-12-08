@@ -296,15 +296,15 @@
     { fac: 'drone', name: '드론 격납고', icon: 'drone', top: 56.6, left: 14.6, w: 62.5, h: 16.4, feet: 72.8, tagTop: 5 },
     { fac: 'filter', name: '정수·수경', icon: 'filter', top: 75.4, left: 14.6, w: 62.5, h: 17.4, feet: 92.6, tagTop: 5 }
   ];
-  var ROOF = { fac: 'turret', name: '방어 터렛', icon: 'turret', top: 1.4, left: 28, w: 30, h: 12.5, feet: 13.5, tagTop: 62 };
+  var ROOF = { fac: 'turret', name: '방어 터렛', icon: 'turret', top: 1.4, left: 28, w: 30, h: 12.5, feet: 13.5, tagTop: 100 };
 
   var FLOORS = [
-    { y: 0.348, x0: 0.19, x1: 0.72 },
-    { y: 0.540, x0: 0.19, x1: 0.72 },
-    { y: 0.728, x0: 0.19, x1: 0.72 },
-    { y: 0.926, x0: 0.19, x1: 0.72 }
+    { y: 0.348, x0: 0.228, x1: 0.72 },
+    { y: 0.540, x0: 0.228, x1: 0.72 },
+    { y: 0.728, x0: 0.228, x1: 0.72 },
+    { y: 0.926, x0: 0.228, x1: 0.72 }
   ];
-  var LADDER_X = 0.132;
+  var LADDER_X = 0.152;
 
   function buildFloors() {
     var box = $('floors');
@@ -1086,7 +1086,7 @@
       }
     }
     /* 루나 */
-    var tx = Math.max(0.07, Math.min(0.93, ACT.x + 0.062)), ty = ACT.y - 0.085;
+    var tx = Math.max(0.07, Math.min(0.93, ACT.x + 0.058)), ty = ACT.y - 0.098;
     ACT.luna.x += (tx - ACT.luna.x) * Math.min(1, dt * 3.2);
     ACT.luna.y += (ty - ACT.luna.y) * Math.min(1, dt * 3.2);
     ACT.luna.blink -= dt;
