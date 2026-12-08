@@ -17,19 +17,19 @@
   /* ───────── 데이터 ───────── */
   var TURRETS = {
     gatling: {
-      key: 'gatling', name: '개틀링 터렛', cost: 60, dmg: 5, rate: 7, range: 118,
+      key: 'gatling', name: '개틀링 터렛', cost: 60, dmg: 5, rate: 7, range: 134,
       color: '#ffc247', spr: 'turret_gatling', sfx: 'gatling', desc: '빠른 연사 · 단일 표적'
     },
     laser: {
-      key: 'laser', name: '플라즈마 레이저', cost: 100, dmg: 26, rate: 0.95, range: 172,
+      key: 'laser', name: '플라즈마 레이저', cost: 100, dmg: 26, rate: 0.95, range: 186,
       color: '#43e8ff', spr: 'turret_laser', sfx: 'laser', desc: '즉발 광선 · 높은 피해'
     },
     emp: {
-      key: 'emp', name: 'EMP 쇼크 코일', cost: 120, dmg: 10, rate: 0.8, range: 130,
+      key: 'emp', name: 'EMP 쇼크 코일', cost: 120, dmg: 10, rate: 0.8, range: 146,
       color: '#c07bff', spr: 'turret_emp', sfx: 'emp', desc: '광역 전격 · 이동 둔화'
     },
     missile: {
-      key: 'missile', name: '미사일 런처', cost: 140, dmg: 44, rate: 0.5, range: 195,
+      key: 'missile', name: '미사일 런처', cost: 140, dmg: 44, rate: 0.5, range: 210,
       color: '#ff6a4d', spr: 'turret_missile', sfx: 'missile', desc: '유도 폭발 · 광역 피해'
     }
   };
@@ -1532,7 +1532,12 @@
       /* 스프라이트 */
       if (spr && spr.complete && spr.width) {
         ctx.save();
+        /* 적기 림라이트 — 어두운 전장에서 실루엣이 뜨게 */
+        ctx.shadowColor = e.type === 'boss' ? 'rgba(255,62,165,.85)' : 'rgba(255,80,100,.55)';
+        ctx.shadowBlur = (e.boss ? 12 : 6) * k;
         ctx.drawImage(spr, p.x - wdt / 2, y - hgt + 6 * k, wdt, hgt);
+        ctx.shadowBlur = 0;
+        ctx.shadowColor = 'transparent';
         if (e.flash > 0) {
           ctx.globalCompositeOperation = 'lighter';
           ctx.globalAlpha = Math.min(0.9, e.flash * 6);
