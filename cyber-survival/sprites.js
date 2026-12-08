@@ -1,156 +1,60 @@
-/* 네온 아포칼립스: 벙커 77 — SD 도트 캐릭터 스프라이트 */
+/* 네온 아포칼립스: 벙커 77 — SD 픽셀아트 스프라이트 로더
+   생성 원본: csg-tools/art_raw (마젠타 크로마키) -> csg-tools/build_sprites.py 로 투명 PNG 변환.
+   앵커(ax, ay)는 각 PNG 안에서 '발바닥 중심' 픽셀 좌표. 화면에는 1픽셀 = 1 CSS px 로 그린다. */
 (function (root) {
   'use strict';
 
-  var PAL = {
-    k: '#070910', h: '#3a3152', H: '#6b5a90', s: '#f2c9a0', S: '#c08a62',
-    c: '#2b4f66', C: '#4c809c', y: '#ffb454', g: '#5cffe8', m: '#9fb0c4',
-    M: '#5b6878', b: '#242c3c', B: '#4a5872', w: '#e8f6ff'
+  var VER = '?v=20261209b';
+
+  var DEF = {
+    kai: {
+      idle:  ['kai_idle.png', 22.0, 83],
+      walkA: ['kai_walk_a.png', 23.5, 81],
+      walkB: ['kai_walk_b.png', 24.0, 82],
+      climb: ['kai_climb.png', 14.0, 81],
+      workA: ['kai_work_a.png', 21.0, 61],
+      workB: ['kai_work_b.png', 21.0, 81]
+    },
+    luna: {
+      open:  ['luna_open.png', 22.5, 20],
+      blink: ['luna_blink.png', 22.5, 20]
+    }
   };
 
-  /* 16 x 24 : 머리 큰 2.5등신 */
-  var BODY = [
-    '................',
-    '.....kkkkkk.....',
-    '....khhhhhhk....',
-    '...khHHHHHHhk...',
-    '...khhhhhhhhk...',
-    '...khsssssshk...',
-    '...khkgssgkhk...',
-    '...kssssssssk...',
-    '...kSssssssSk...',
-    '....ksssssk.....',
-    '.....kkkkk......',
-    '...kkCCCCkk.....',
-    '..kcCCyyCCck....',
-    '..kcCCCCCCck....',
-    '.kskCCCCCCksk...',
-    '.kSkcCCCCckSk...',
-    '..kkcCCCCckk....',
-    '...kcccccck.....',
-    '...kbkkkkbk.....'
-  ];
-  var LEGS = {
-    stand: [
-      '...kbk..kbk.....',
-      '...kBBk.kBBk....',
-      '..kkbk..kbkk....',
-      '..kbbk..kbbk....',
-      '..kkkk..kkkk....'
-    ],
-    stride: [
-      '...kbk..kbk.....',
-      '..kBBk..kbk.....',
-      '.kkbk....kbk....',
-      '.kbbk....kBBk...',
-      '.kkkk....kkkk...'
-    ],
-    climbA: [
-      '...kbk..kbk.....',
-      '...kbbk.kbk.....',
-      '...kbk..kbk.....',
-      '..kkbk..kbkk....',
-      '..kbbk..kbbk....'
-    ],
-    climbB: [
-      '...kbk..kbk.....',
-      '..kbbk..kbbk....',
-      '..kbk....kbk....',
-      '..kbk....kbk....',
-      '.kkkk...kkkk....'
-    ]
-  };
-
-  /* 작업 자세: 오른팔을 들어 공구질 */
-  var BODY_WORK = BODY.slice(0, 13).concat([
-    '..kcCCCCCCkmk...',
-    '.kskCCCCCCkmk...',
-    '.kSkcCCCCckmk...',
-    '..kkcCCCCckk....',
-    '...kcccccck.....',
-    '...kbkkkkbk.....'
-  ]);
-
-  /* 루나: 14 x 12 호버 드론 */
-  var LUNA = [
-    '......kk......',
-    '....kkmmkk....',
-    '...kmmmmmmk...',
-    '..kmmkkkkmmk..',
-    '.kmmkggggkmmk.',
-    '.kmkggwwggkmk.',
-    '.kmkggwwggkmk.',
-    '.kmmkggggkmmk.',
-    '..kmmkkkkmmk..',
-    '...kmmmmmmk...',
-    '....kmmmmk....',
-    '.....kkkk.....'
-  ];
-  var LUNA_BLINK = [
-    '......kk......',
-    '....kkmmkk....',
-    '...kmmmmmmk...',
-    '..kmmkkkkmmk..',
-    '.kmmkggggkmmk.',
-    '.kmkggkkggkmk.',
-    '.kmkggkkggkmk.',
-    '.kmmkggggkmmk.',
-    '..kmmkkkkmmk..',
-    '...kmmmmmmk...',
-    '....kmmmmk....',
-    '.....kkkk.....'
-  ];
-
-  function make(rows, pal) {
-    var w = 0, i, j;
-    for (i = 0; i < rows.length; i++) w = Math.max(w, rows[i].length);
-    var cv = document.createElement('canvas');
-    cv.width = w; cv.height = rows.length;
-    var ctx = cv.getContext('2d');
-    for (i = 0; i < rows.length; i++) {
-      for (j = 0; j < rows[i].length; j++) {
-        var ch = rows[i][j];
-        if (ch === '.' || !pal[ch]) continue;
-        ctx.fillStyle = pal[ch];
-        ctx.fillRect(j, i, 1, 1);
-      }
-    }
-    return cv;
-  }
-
-  function validate(rows, name, w) {
-    for (var i = 0; i < rows.length; i++) {
-      if (rows[i].length !== w) {
-        if (root.console) console.warn('[sprite] ' + name + ' row ' + i + ' width ' + rows[i].length + ' != ' + w);
-      }
-    }
+  function sprite(def) {
+    var img = new Image();
+    var s = { img: img, ax: def[1], ay: def[2] };
+    img.decoding = 'async';
+    img.src = def[0] + VER;
+    s.ready = function () { return img.complete && img.naturalWidth > 0; };
+    s.w = function () { return img.naturalWidth; };
+    s.h = function () { return img.naturalHeight; };
+    return s;
   }
 
   var S = {
-    pal: PAL,
-    build: function () {
-      validate(BODY, 'body', 16);
-      validate(BODY_WORK, 'bodyWork', 16);
-      validate(LUNA, 'luna', 14);
-      var out = {
-        kai: {
-          idle: make(BODY.concat(LEGS.stand), PAL),
-          walkA: make(BODY.concat(LEGS.stride), PAL),
-          walkB: make(BODY.concat(LEGS.stand), PAL),
-          climbA: make(BODY.concat(LEGS.climbA), PAL),
-          climbB: make(BODY.concat(LEGS.climbB), PAL),
-          workA: make(BODY_WORK.concat(LEGS.stand), PAL),
-          workB: make(BODY.concat(LEGS.stand), PAL)
-        },
-        luna: {
-          open: make(LUNA, PAL),
-          blink: make(LUNA_BLINK, PAL)
-        }
-      };
+    sheets: null,
+    readyCount: 0,
+    total: 0,
+    build: function (onReady) {
+      if (this.sheets) return this.sheets;
+      var out = { kai: {}, luna: {} };
+      var n = 0, self = this;
+      this.total = 0;
+      ['kai', 'luna'].forEach(function (kind) {
+        Object.keys(DEF[kind]).forEach(function (key) {
+          out[kind][key] = sprite(DEF[kind][key]);
+          self.total += 1;
+        });
+      });
+      out.kaiOrder = ['idle', 'walkA', 'walkB', 'climb', 'workA', 'workB'];
       this.sheets = out;
+      /* 첫 프레임이 준비되면 콜백 */
+      var first = out.kai.idle.img;
+      if (first.complete) { if (onReady) onReady(); }
+      else first.addEventListener('load', function () { if (onReady) onReady(); });
       return out;
-    },
-    sheets: null
+    }
   };
 
   root.CSG_SPRITES = S;

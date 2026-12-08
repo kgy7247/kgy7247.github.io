@@ -1310,7 +1310,7 @@
     path: [], idleT: 4, workT: 0,
     luna: { x: 0.45, y: 0.22, blink: 2 }
   };
-  var cv, cx, W = 390, H = 640, PX = 3;
+  var cv, cx, W = 390, H = 640;
 
   function resizeCanvas() {
     var r = $('scene').getBoundingClientRect();
@@ -1322,7 +1322,6 @@
     cv.style.height = H + 'px';
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx.imageSmoothingEnabled = false;
-    PX = H < 560 ? 2 : 3;
   }
 
   function moveActorTo(floor, x) {
@@ -1380,55 +1379,102 @@
       }
     }
     /* 루나 */
-    var tx = Math.max(0.07, Math.min(0.93, ACT.x + 0.058)), ty = ACT.y - 0.098;
+    var tx = Math.max(0.09, Math.min(0.93, ACT.x + 0.072)), ty = ACT.y - 0.150;
     ACT.luna.x += (tx - ACT.luna.x) * Math.min(1, dt * 3.2);
     ACT.luna.y += (ty - ACT.luna.y) * Math.min(1, dt * 3.2);
     ACT.luna.blink -= dt;
     if (ACT.luna.blink < -0.18) ACT.luna.blink = 2.5 + Math.random() * 3;
   }
 
+  var KAI_FRAMES = ['idle', 'walkA', 'walkB', 'climb', 'workA', 'workB'];
+  var KAI_PRELOADED = null;
+
+  function preloadSprites() {
+    if (KAI_PRELOADED) return;
+    KAI_PRELOADED = SP.build();
+    /* 첫 장이 늦게 떠도 이후 프레임은 캐시에서 즉시 그려지도록 미리 요청 */
+    KAI_FRAMES.forEach(function (k) {
+      var s = KAI_PRELOADED.kai[k];
+      if (s && s.img.decode) s.img.decode().catch(function () {});
+    });
+    ['open', 'blink'].forEach(function (k) {
+      var s = KAI_PRELOADED.luna[k];
+      if (s && s.img.decode) s.img.decode().catch(function () {});
+    });
+  }
+
+  /* 발밑 타원 그림자 */
+  function drawShadow(x, y) {
+    cx.save();
+    cx.translate(Math.round(x), Math.round(y) + 1);
+    cx.scale(1, 0.34);
+    var g = cx.createRadialGradient(0, 0, 0, 0, 0, 15);
+    g.addColorStop(0, 'rgba(0,0,0,.55)');
+    g.addColorStop(0.6, 'rgba(0,0,0,.26)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    cx.fillStyle = g;
+    cx.beginPath();
+    cx.arc(0, 0, 15, 0, Math.PI * 2);
+    cx.fill();
+    cx.restore();
+  }
+
   function drawActors(dt) {
     if (!cx || !SP.sheets) return;
     cx.clearRect(0, 0, W, H);
     var sheets = SP.sheets;
-    var px = PX;
-    var bob = (ACT.mode === 'idle' && Math.sin(ACT.t * 2.2) > 0.85) ? 1 : 0;
-    var img;
-    if (ACT.mode === 'walk') img = (Math.floor(ACT.t * 7) % 2) ? sheets.kai.walkA : sheets.kai.walkB;
-    else if (ACT.mode === 'climb') img = (Math.floor(ACT.t * 6) % 2) ? sheets.kai.climbA : sheets.kai.climbB;
-    else if (ACT.mode === 'work') img = (Math.floor(ACT.t * 2.5) % 2) ? sheets.kai.workA : sheets.kai.workB;
-    else img = sheets.kai.idle;
+    var walking = ACT.mode === 'walk';
+    var sp;
+    if (walking) sp = (Math.floor(ACT.t * 8) % 2) ? sheets.kai.walkA : sheets.kai.walkB;
+    else if (ACT.mode === 'climb') sp = sheets.kai.climb;
+    else if (ACT.mode === 'work') sp = sheets.kai.workA;
+    else sp = sheets.kai.idle;
+    if (!sp || !sp.ready()) return;
+    var img = sp.img;
+    var iw = img.naturalWidth, ih = img.naturalHeight;
 
-    var x = ACT.x * W, y = ACT.y * H - bob;
-    var w = img.width * px, h = img.height * px;
+    /* 걷기 바운스 / 대기 숨쉬기 / 작업 리듬 / 사다리 오르내림 */
+    var off = 0;
+    if (walking) off = -Math.abs(Math.sin(ACT.t * 8 * Math.PI)) * 1.5;
+    else if (ACT.mode === 'climb') off = Math.sin(ACT.t * 9) * 1.2;
+    else if (ACT.mode === 'work') off = Math.sin(ACT.t * 4.5) > 0 ? -1 : 0;
+    else off = Math.sin(ACT.t * 2.2) > 0.85 ? -1 : 0;
+
+    var x = ACT.x * W, y = ACT.y * H + off;
+    if (ACT.mode !== 'climb') drawShadow(x, ACT.y * H);
+
+    var dx = Math.round(x - sp.ax), dy = Math.round(y - sp.ay);
     cx.save();
-    cx.translate(Math.round(x), Math.round(y));
+    cx.translate(dx, dy);
     if (ACT.facing > 0) cx.scale(-1, 1);
-    cx.drawImage(img, -Math.round(w / 2), -h, w, h);
+    cx.drawImage(img, 0, 0, iw, ih);
     cx.restore();
 
-    /* 작업 스파크 */
+    /* 작업 스파크 (구조물 쪽 손끝) */
     if (ACT.mode === 'work' && Math.random() < 0.25) {
       cx.fillStyle = Math.random() < 0.5 ? '#ffb454' : '#fff2c8';
-      var sx = x + (ACT.facing > 0 ? -1 : 1) * (w * 0.45) + (Math.random() * 8 - 4);
-      var sy = y - h * 0.55 + (Math.random() * 8 - 4);
+      var sx = x + (ACT.facing > 0 ? -1 : 1) * (iw * 0.34) + (Math.random() * 8 - 4);
+      var sy = y - ih * 0.35 + (Math.random() * 8 - 4);
       cx.fillRect(Math.round(sx), Math.round(sy), 2, 2);
     }
 
     /* 루나 */
     var li = ACT.luna.blink < 0 ? sheets.luna.blink : sheets.luna.open;
     var lx = ACT.luna.x * W, ly = ACT.luna.y * H + Math.sin(ACT.t * 2.4) * 3;
-    var lw = li.width * Math.max(2, px - 1), lh = li.height * Math.max(2, px - 1);
-    cx.save();
-    cx.globalAlpha = 0.95;
-    cx.drawImage(li, Math.round(lx - lw / 2), Math.round(ly - lh / 2), lw, lh);
-    cx.restore();
-    /* 루나 글로우 */
-    var g = cx.createRadialGradient(lx, ly, 1, lx, ly, lw * 0.9);
-    g.addColorStop(0, 'rgba(79,240,224,.18)');
+    var lw = li.ready() ? li.img.naturalWidth : 45;
+    var lh = li.ready() ? li.img.naturalHeight : 40;
+    /* 글로우를 먼저 깔고 드론을 얹는다 */
+    var g = cx.createRadialGradient(lx, ly, 1, lx, ly, lw * 0.95);
+    g.addColorStop(0, 'rgba(79,240,224,.20)');
     g.addColorStop(1, 'rgba(79,240,224,0)');
     cx.fillStyle = g;
     cx.fillRect(lx - lw, ly - lw, lw * 2, lw * 2);
+    if (li.ready()) {
+      cx.save();
+      cx.globalAlpha = 0.97;
+      cx.drawImage(li.img, Math.round(lx - lw / 2), Math.round(ly - lh / 2), lw, lh);
+      cx.restore();
+    }
   }
 
   /* ================= 메인 루프 ================= */
@@ -1465,7 +1511,7 @@
     S = load();
     cv = $('actors');
     cx = cv.getContext('2d');
-    SP.build();
+    preloadSprites();
 
     buildVitals();
     buildResbar();
