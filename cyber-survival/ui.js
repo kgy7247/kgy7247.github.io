@@ -734,7 +734,7 @@
     });
     html += '</div>';
 
-    html += '<div class="tiny dim" style="margin-top:8px;line-height:1.5">장비 강화 +1당 스탯 <b style="color:var(--cyan)">+12%</b> (최대 +' + C.upgrade.max + ') · 리롤은 옵션 수치 재추첨 (최대 ' + C.upgrade.rerollMax + '회)</div>';
+    html += '<div class="tiny dim" style="margin-top:8px;line-height:1.5">장비 강화 +1당 스탯 <b style="color:var(--cyan)">+12%</b> (최대 +' + C.upgrade.max + ') · 리롤 최대 ' + C.upgrade.rerollMax + '회</div>';
 
     var inv = S.inv.slice().sort(function (a, b) { return b.score - a.score; });
     if (inv.length) {
@@ -1749,6 +1749,7 @@
     window.__CSG = {
       S: S, K: K, C: C, save: save, setTab: setTab, openSheet: openSheet, closeSheet: closeSheet,
       showChoice: showChoice, roomFx: renderRoomFx, strike: fireRaid, raidGame: showRaidGame,
+      phase2: function (ms) { raidPhase2(Date.now() + (ms || 3000)); },
       upgrade: function (uid) { var ev = []; var r = K.upItem(S, uid, ev); handleEvents(ev); save(); renderSheet(); updateHUD(true); return r; },
       refresh: function () { updateHUD(true); renderSheet(); }
     };

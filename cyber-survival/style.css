@@ -1026,19 +1026,26 @@ body.crit .scene-tint { box-shadow: inset 0 0 130px rgba(255, 60, 48, .4); anima
     radial-gradient(72% 42% at 50% 88%, rgba(255, 90, 168, .16), rgba(79, 240, 224, .06) 56%, transparent 82%);
 }
 #app[data-mood="neon"] .md-rain {
-  opacity: .45;
-  background-image: repeating-linear-gradient(101deg, rgba(255, 90, 168, .14) 0 1px, transparent 1px 8px);
+  opacity: .5;
+  background-image: repeating-linear-gradient(101deg, rgba(255, 105, 182, .22) 0 1px, transparent 1px 7px);
   animation: rainFall .6s linear infinite;
 }
+#app[data-mood="sky"] .md-fog {
+  opacity: .6;
+  background:
+    radial-gradient(92% 58% at 50% 0%, rgba(46, 98, 176, .3), transparent 62%),
+    linear-gradient(180deg, rgba(18, 36, 72, .26), rgba(0, 0, 0, 0) 48%);
+}
 #app[data-mood="sky"] .md-stars {
-  opacity: .7;
+  opacity: .8;
   background-image:
-    radial-gradient(1.5px 1.5px at 20% 18%, #cfe6ff 50%, transparent 51%),
-    radial-gradient(1px 1px at 62% 30%, #a9d8ff 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 84% 13%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 37% 9%, #d8f0ff 50%, transparent 51%),
-    radial-gradient(1px 1px at 73% 46%, #bfe4ff 50%, transparent 51%),
-    radial-gradient(1px 1px at 12% 52%, #9fd0ff 50%, transparent 51%);
+    radial-gradient(1.5px 1.5px at 22px 30px, #cfe6ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 70px 14px, #a9d8ff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 104px 68px, #ffffff 50%, transparent 51%),
+    radial-gradient(1px 1px at 46px 92px, #d8f0ff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 88px 108px, #9fd0ff 50%, transparent 51%);
+  background-size: 120px 120px;
+  background-repeat: repeat;
   animation: twinkle 6.4s ease-in-out infinite;
 }
 #app[data-mood="sky"] .md-pulse {

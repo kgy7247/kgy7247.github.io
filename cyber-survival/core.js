@@ -478,8 +478,11 @@
     var cost = rerollCost(s, it);
     if (!canAfford(s, cost)) return { ok: false, reason: '자원 부족' };
     for (var k in cost) s.res[k] -= cost[k];
-    var before = derived(s).hpMax, oldScore = it.score;
-    it.stats = rollStats(it.slot, it.tier, rng);
+    var before = derived(s).hpMax, oldScore = it.score, oldStats = JSON.stringify(it.stats);
+    for (var tries = 0; tries < 5; tries++) {
+      it.stats = rollStats(it.slot, it.tier, rng);
+      if (JSON.stringify(it.stats) !== oldStats) break;   /* 같은 수치만 다시 나오면 재추첨 */
+    }
     it.rolls = (it.rolls || 0) + 1;
     it.score = itemScore(it);
     var after = derived(s).hpMax;
