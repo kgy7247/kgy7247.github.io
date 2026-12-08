@@ -239,7 +239,7 @@
     line(212, 45, 217, 48, WOOD[1], 1);
 
     // the two pendant lamps over the counter
-    for (const L of [[172, 56], [292, 50]]) {
+    for (const L of [[172, 80], [292, 76]]) {
       const x = L[0], foot = 20 + L[1];
       rect(x, 20, 1, foot - 20 - 14, WOOD[1]);
       poly([x - 16, foot - 15, x + 16, foot - 15, x + 9, foot, x - 9, foot], WARM[1]);
@@ -574,8 +574,8 @@
 
   /* ---------------------------------------------------------------- light */
   const LIGHTS = [
-    { x: 172, y: 76, r: 170, i: 1.55, c: [1.0, 0.60, 0.30] },     // pendant over the machine
-    { x: 292, y: 70, r: 165, i: 1.5, c: [1.0, 0.58, 0.28] },      // pendant over the cakes
+    { x: 172, y: 101, r: 170, i: 1.55, c: [1.0, 0.60, 0.30] },    // pendant over the machine
+    { x: 292, y: 97, r: 165, i: 1.5, c: [1.0, 0.58, 0.28] },      // pendant over the cakes
     { x: 378, y: 108, r: 210, i: 0.55, c: [0.44, 0.60, 1.0] },    // the moon through the window
     { x: 449, y: 174, r: 54, i: 0.70, c: [1.0, 0.72, 0.36] },     // the candle
     { x: 240, y: 206, r: 240, i: 0.62, c: [1.0, 0.70, 0.42] },    // the counter's bounce
@@ -731,7 +731,7 @@
       addPx(x + 1, y, [255, 246, 232], a * 0.7);
     }
     // the swing of the pendants: a bright lip and a bulb, drawn over the baked shade
-    for (const p of [{ x: 172, y: 20, len: 56, ph: 0 }, { x: 292, y: 20, len: 50, ph: 2.1 }]) {
+    for (const p of [{ x: 172, y: 20, len: 80, ph: 0 }, { x: 292, y: 20, len: 76, ph: 2.1 }]) {
       const a = Math.round(Math.sin(t * 0.9 + p.ph) * 2) / p.len;
       const ca = Math.cos(a), sa = Math.sin(a);
       const P = (dx, dy) => [Math.round(p.x + dx * ca - dy * sa), Math.round(p.y + dx * sa + dy * ca)];
