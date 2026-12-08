@@ -135,8 +135,10 @@
   }
 
   /* ================= 모달 ================= */
+  var modalSeq = 0;
   function modal(title, bodyHtml, buttons, opts) {
     opts = opts || {};
+    modalSeq++;
     var m = $('modal');
     $('modalTitle').textContent = title;
     $('modalBody').innerHTML = bodyHtml;
@@ -162,7 +164,8 @@
   function closeModal() {
     var m = $('modal');
     m.classList.remove('show');
-    setTimeout(function () { m.hidden = true; }, 200);
+    var seq = ++modalSeq;
+    setTimeout(function () { if (seq === modalSeq) m.hidden = true; }, 200);
   }
 
   /* ================= HUD ================= */

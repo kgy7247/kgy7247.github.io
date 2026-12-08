@@ -840,7 +840,7 @@ body.crit .scene-tint { box-shadow: inset 0 0 130px rgba(255, 60, 48, .4); anima
 .rfx.f-drone .e1 { left: 30%; top: 42%; animation: hover1 2.6s ease-in-out infinite; }
 .rfx.f-drone .e2 { left: 60%; top: 54%; animation: hover2 3.1s ease-in-out infinite; }
 .rfx.f-drone .e3 { left: 44%; top: 28%; animation: hover1 3.7s ease-in-out infinite; }
-.rfx.f-drone .e4 { left: 16%; top: 20%; width: 68%; height: 44%; border: 1px dashed rgba(var(--c), .45); border-radius: 4px; }
+.rfx.f-drone .e4 { left: 16%; top: 20%; width: 68%; height: 44%; border: 1px solid rgba(var(--c), .28); border-radius: 4px; box-shadow: inset 0 0 16px rgba(var(--c), .22); }
 @keyframes hover1 { 50% { transform: translate(6px, -7px); } }
 @keyframes hover2 { 50% { transform: translate(-7px, -5px); } }
 
@@ -866,7 +866,7 @@ body.crit .scene-tint { box-shadow: inset 0 0 130px rgba(255, 60, 48, .4); anima
 }
 .rfx.f-cyber .e2 { left: 52%; top: 44%; width: 18%; height: 12%; background: rgba(var(--c), .42); }
 .rfx.f-cyber .e3 { left: 20%; top: 60%; width: 56%; height: 2px; background: rgba(var(--c), .5); }
-.rfx.f-cyber .e4 { left: 12%; top: 14%; width: 72%; height: 58%; border: 1px dashed rgba(var(--c), .45); border-radius: 4px; }
+.rfx.f-cyber .e4 { left: 12%; top: 14%; width: 72%; height: 58%; border: 1px solid rgba(var(--c), .26); border-radius: 4px; box-shadow: inset 0 0 16px rgba(var(--c), .2); }
 @keyframes holo { 50% { opacity: .45; } }
 
 /* 옥상 터렛: 조준 스윕 · 총열 */
@@ -881,7 +881,7 @@ body.crit .scene-tint { box-shadow: inset 0 0 130px rgba(255, 60, 48, .4); anima
   animation: turretSweep2 4.4s ease-in-out infinite;
 }
 .rfx.f-turret .e3 { left: 44%; top: 26%; width: 12%; height: 16%; background: rgba(var(--c), .95); box-shadow: 0 0 14px rgba(var(--c), .9); }
-.rfx.f-turret .e4 { left: 10%; top: 16%; width: 80%; height: 60%; border: 1px dashed rgba(var(--c), .4); border-radius: 4px; }
+.rfx.f-turret .e4 { left: 10%; top: 16%; width: 80%; height: 60%; border: 1px solid rgba(var(--c), .26); border-radius: 4px; box-shadow: inset 0 0 16px rgba(var(--c), .22); }
 @keyframes turretSweep { 50% { transform: rotate(42deg); } }
 @keyframes turretSweep2 { 50% { transform: rotate(-34deg); } }
 
