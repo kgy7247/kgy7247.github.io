@@ -238,13 +238,24 @@
     line(212, 45, 212, 38, WOOD[1], 1);
     line(212, 45, 217, 48, WOOD[1], 1);
 
+    // the two pendant lamps over the counter
+    for (const L of [[120, 58], [330, 52]]) {
+      const x = L[0], foot = 20 + L[1];
+      rect(x, 20, 1, foot - 20 - 14, WOOD[1]);
+      poly([x - 15, foot - 14, x + 15, foot - 14, x + 9, foot, x - 9, foot], WOOD[3]);
+      poly([x - 15, foot - 14, x + 15, foot - 14, x + 13, foot - 11, x - 13, foot - 11], WOOD[4]);
+      rect(x - 10, foot - 2, 21, 2, WARM[4]);
+      rect(x - 8, foot - 1, 17, 1, WARM[5]);
+      rect(x - 3, foot + 1, 7, 3, CREAM[5]);
+      rect(x + 2, foot + 1, 2, 1, CREAM[4]);
+    }
+
     // the shelves
     for (const sy of [78, 116]) {
       rect(136, sy, 156, 4, WOOD[4]);
       rect(136, sy, 156, 1, WOOD[6]);
       rect(136, sy + 3, 156, 1, WOOD[1]);
       for (const bx of [142, 280]) poly([bx, sy + 4, bx + 7, sy + 4, bx, sy + 11], WOOD[1]);
-      occRect(136, sy, 156, 4);
     }
 
     // shelf one: bean jars, a grinder, plates, a bottle, a trailing plant
@@ -295,7 +306,6 @@
     line(113, 110, 115, 112, CREAM[4], 1);
     rect(32, 126, 88, 2, WOOD[5]);
     rect(54, 125, 4, 2, CREAM[5]);
-    occRect(24, 44, 104, 86);
 
     // the counter
     for (let y = CTOP; y < CFRONT; y++) for (let x = 0; x < W; x++) {
@@ -306,7 +316,7 @@
     rect(0, CFRONT - 2, W, 3, WOOD[5]);
     rect(0, CFRONT - 2, W, 1, WOOD[6]);
     for (let x = 0; x < W; x += 12) {
-      const t = hash(x * 3) < 0.35 ? 3 : 2;
+      const t = hash(x * 3) < 0.35 ? 4 : 3;
       for (let y = CFRONT + 1; y < CBASE; y++) px(x, y, WOOD[t]);
       for (let y = CFRONT + 1; y < CBASE; y++) px(x + 1, y, WOOD[t - 1]);
     }
@@ -319,7 +329,7 @@
     for (const x of [40, 128, 216, 304, 392]) rect(x, 238, 3, 3, WARM[2]);
     occRect(0, CTOP, W, CBASE - CTOP + 2);
     // floor
-    for (let y = FLOOR; y < H; y++) for (let x = 0; x < W; x++) px(x, y, (y % 7 === 0) ? WOOD[1] : WOOD[2]);
+    for (let y = FLOOR; y < H; y++) for (let x = 0; x < W; x++) px(x, y, (y % 7 === 0) ? WOOD[2] : WOOD[3]);
     rect(0, FLOOR, W, 1, WOOD[3]);
 
     // the barista
@@ -401,7 +411,7 @@
   function barista(cx) {
     // torso, apron, arms
     poly([cx - 17, 198, cx - 14, 158, cx - 8, 150, cx + 8, 150, cx + 14, 158, cx + 17, 198], WOOD[2]);
-    poly([cx - 13, 198, cx - 11, 166, cx - 6, 161, cx + 6, 161, cx + 11, 166, cx + 13, 198], CREAM[3]);
+    poly([cx - 13, 198, cx - 11, 166, cx - 6, 161, cx + 6, 161, cx + 11, 166, cx + 13, 198], CREAM[2]);
     for (let y = 162; y < 198; y += 3) for (let x = cx - 12; x < cx + 12; x++) if (hash(x * 5 + y) < 0.25) px(x, y, CREAM[2]);
     line(cx - 8, 166, cx - 5, 158, CREAM[4], 1);
     line(cx + 8, 166, cx + 5, 158, CREAM[4], 1);
@@ -413,8 +423,8 @@
     rect(cx + 15, 184, 10, 3, CREAM[3]);
     rect(cx - 4, 146, 8, 8, SKIN[2]);
     // head, hair, bun
-    disc(cx + 10, 132, 5, WOOD[2]);
-    ellipse(cx, 138, 9, 10, SKIN[3]);
+    disc(cx + 11, 131, 6, WOOD[2]);
+    ellipse(cx, 137, 10, 11, SKIN[3]);
     for (let y = 128; y < 139; y++) for (let x = cx - 10; x <= cx + 10; x++) {
       const u = (x - cx) / 10, v = (y - 136) / 9;
       if (u * u + v * v <= 1 && y < 136) px(x, y, WOOD[2]);
@@ -567,9 +577,10 @@
     { x: 330, y: 88, r: 155, i: 1.45, c: [1.0, 0.58, 0.28] },     // pendant over the cakes
     { x: 378, y: 108, r: 210, i: 0.55, c: [0.44, 0.60, 1.0] },    // the moon through the window
     { x: 449, y: 174, r: 54, i: 0.70, c: [1.0, 0.72, 0.36] },     // the candle
-    { x: 250, y: 206, r: 190, i: 0.34, c: [1.0, 0.66, 0.38] },    // the counter's bounce
+    { x: 250, y: 204, r: 210, i: 0.46, c: [1.0, 0.68, 0.40] },    // the counter's bounce
+    { x: 150, y: 246, r: 170, i: 0.22, c: [1.0, 0.60, 0.34] },    // the floor's warm wash
   ];
-  const AMB = [0.135, 0.125, 0.165];
+  const AMB = [0.175, 0.160, 0.195];
 
   function occluded(x, y, lx, ly) {
     // march from the px toward the light; an object between it and the lamp shades it
@@ -598,13 +609,13 @@
         if (outside) {
           // the street is lit by its own lamps, not by the room
           const dl = Math.hypot(x - 410, y - 66);
-          const fl = Math.max(0, 1 - dl / 120) * 0.9;
+          const fl = Math.max(0, 1 - dl / 150) * 1.15;
           r += fl * 1.0; g += fl * 0.62; b += fl * 0.30;
           const dn = Math.hypot(x - 440, y - 104);
           const fn = Math.max(0, 1 - dn / 60) * 0.5;
           r += fn * 1.0; g += fn * 0.22; b += fn * 0.45;
           // a cold sky fill
-          r += 0.03; g += 0.05; b += 0.10;
+          r += 0.05; g += 0.08; b += 0.17;
           const i = idx(x, y); LM[i] = r; LM[i + 1] = g; LM[i + 2] = b;
           continue;
         }
