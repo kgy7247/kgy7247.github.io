@@ -180,7 +180,7 @@
     var html = '';
     RES.slice(0, keys).forEach(function (r) {
       html += '<div class="res" data-k="' + r.k + '">' + ico(r.icon) +
-        '<div class="v">0</div><div class="r">+0/s</div></div>';
+        '<div class="v">0</div><div class="r"><span class="n">' + r.name + '</span><span class="rt">+0/s</span></div></div>';
     });
     var bar = $('resbar');
     bar.style.gridTemplateColumns = 'repeat(' + keys + ', 1fr)';
@@ -196,8 +196,8 @@
     $('dayNum').textContent = (S.day < 100 ? ('00' + S.day).slice(-3) : S.day);
     $('lvText').textContent = 'Lv.' + S.kai.lv;
     var ch = K.chapter(S.chap);
-    $('chapChip').textContent = ch ? (ch.name + ' · ' + ch.title) : '무한 생존';
-    $('chapChip').title = ch ? ch.place : '';
+    $('goalChap').textContent = ch ? ch.name : '무한';
+    $('goalChap').title = ch ? (ch.title + ' · ' + ch.place) : '무한 생존';
 
     /* 생존 수치 */
     var vmap = { hp: [S.hp, d.hpMax], bat: [S.bat, d.batMax], pur: [S.pur, 100] };
@@ -223,7 +223,8 @@
       if (!el) return;
       el.querySelector('.v').textContent = fmt(S.res[r.k]);
       var rr = rates[r.k] || 0;
-      el.querySelector('.r').textContent = (rr > 0 ? '+' + rate(rr) + '/s' : (S.res[r.k] >= 1e4 ? '비축' : '—'));
+      var rt = el.querySelector('.rt');
+      if (rt) rt.textContent = (rr > 0 ? '+' + rate(rr) + '/s' : (S.res[r.k] >= 1e4 ? '비축' : '—'));
     });
 
     /* 목표 */
