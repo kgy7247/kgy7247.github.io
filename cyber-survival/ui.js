@@ -248,9 +248,20 @@
 
     updateRoomTags();
     updateAdButtons();
+    updateTabDots();
     $('sceneImg').style.filter = S.buff.mult > 1
       ? 'saturate(1.2) contrast(1.06) brightness(1.04)'
       : '';
+  }
+
+  function updateTabDots() {
+    var map = { exp: !!S.exp.zone, up: S.kai.sp > 0, log: false, base: false };
+    document.querySelectorAll('#tabs .tab').forEach(function (b) {
+      var d = b.querySelector('.dot');
+      if (!d) return;
+      var on = map[b.getAttribute('data-tab')] && !(tab === b.getAttribute('data-tab') && sheetOpen);
+      d.style.display = on ? 'block' : 'none';
+    });
   }
 
   function updateAdButtons() {
@@ -363,6 +374,11 @@
     openSheet();
   }
 
+  function syncDock() {
+    var d = document.querySelector('.dock');
+    if (d) document.documentElement.style.setProperty('--dock-h', d.offsetHeight + 'px');
+  }
+
   function openSheet() {
     sheetOpen = true;
     $('sheet').classList.add('open');
@@ -405,7 +421,7 @@
     html += '<div class="card amber"><div class="spread">' +
       '<div><div class="tiny" style="color:var(--amber)">수동 조작</div>' +
       '<div class="tiny dim">자원을 써서 지금 바로 회복</div></div>' +
-      '<span class="tag cyan">생산 ×' + d.prodMult.toFixed(2) + '</span></div>' +
+      '<span class="tag cyan">가동률 ' + Math.round(d.prodMult * 100) + '%</span></div>' +
       '<div class="row" style="margin-top:8px;gap:6px">' +
       '<button class="btn sm" style="flex:1" data-act="feed">' + ico('ration') + '배급 <span class="tiny dim">1</span></button>' +
       '<button class="btn sm" style="flex:1" data-act="repair">' + ico('scrap') + '수리 <span class="tiny dim">3</span></button>' +
@@ -1161,6 +1177,7 @@
     buildResbar();
     buildFloors();
     resizeCanvas();
+    syncDock();
     A.setMuted(!!S.settings.muted);
     $('btnMute').innerHTML = ico(S.settings.muted ? 'mute' : 'sound');
     $('btnMute').classList.toggle('muted', !!S.settings.muted);
@@ -1212,10 +1229,16 @@
     $('btnMute').addEventListener('click', function () { unlockAudio(); setMuted(!S.settings.muted); A.play('click'); });
     $('btnMenu').addEventListener('click', openSettings);
     $('modalX').addEventListener('click', closeModal);
+    document.querySelectorAll('#tabs .tab').forEach(function (b) {
+      var d = document.createElement('span');
+      d.className = 'dot';
+      d.style.display = 'none';
+      b.appendChild(d);
+    });
     $('btnBoost').addEventListener('click', function () { unlockAudio(); doBoost(); });
     $('btnSupply').addEventListener('click', function () { unlockAudio(); doSupply(); });
 
-    window.addEventListener('resize', function () { resizeCanvas(); });
+    window.addEventListener('resize', function () { resizeCanvas(); syncDock(); });
     window.addEventListener('orientationchange', function () { setTimeout(resizeCanvas, 250); });
 
     document.addEventListener('visibilitychange', function () {

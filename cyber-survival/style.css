@@ -366,15 +366,15 @@ body.crit .scene-tint { box-shadow: inset 0 0 130px rgba(255, 60, 48, .4); anima
 
 /* ================= 시트 ================= */
 .sheet-bg {
-  position: absolute; inset: 0; z-index: 28;
+  position: absolute; inset: 0; bottom: var(--dock-h, 168px); z-index: 28;
   background: rgba(2, 4, 7, .55);
   backdrop-filter: blur(1.5px);
   opacity: 0; transition: opacity .25s ease;
 }
 .sheet-bg.show { opacity: 1; }
 .sheet {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 30;
-  max-height: 80%;
+  position: absolute; left: 0; right: 0; bottom: var(--dock-h, 168px); z-index: 30;
+  max-height: calc(100% - var(--dock-h, 168px) - 18px);
   display: flex; flex-direction: column;
   background: linear-gradient(180deg, #0e151e 0%, #080c11 100%);
   border-top: 2px solid var(--line-2);
@@ -753,7 +753,7 @@ body.crit .scene-tint { box-shadow: inset 0 0 130px rgba(255, 60, 48, .4); anima
   .dock { grid-column: 2; grid-row: 2; }
   .sheet {
     grid-column: 2; grid-row: 1;
-    position: relative; inset: auto;
+    position: relative; inset: auto; bottom: auto;
     max-height: none; transform: none;
     border-radius: 0; border-top: 0;
     box-shadow: none;
