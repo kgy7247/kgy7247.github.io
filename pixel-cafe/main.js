@@ -242,8 +242,9 @@
     for (const L of [[120, 58], [330, 52]]) {
       const x = L[0], foot = 20 + L[1];
       rect(x, 20, 1, foot - 20 - 14, WOOD[1]);
-      poly([x - 15, foot - 14, x + 15, foot - 14, x + 9, foot, x - 9, foot], WOOD[3]);
-      poly([x - 15, foot - 14, x + 15, foot - 14, x + 13, foot - 11, x - 13, foot - 11], WOOD[4]);
+      poly([x - 16, foot - 15, x + 16, foot - 15, x + 9, foot, x - 9, foot], WARM[1]);
+      poly([x - 16, foot - 15, x + 16, foot - 15, x + 14, foot - 11, x - 14, foot - 11], WARM[2]);
+      rect(x - 16, foot - 15, 33, 1, WARM[3]);
       rect(x - 10, foot - 2, 21, 2, WARM[4]);
       rect(x - 8, foot - 1, 17, 1, WARM[5]);
       rect(x - 3, foot + 1, 7, 3, CREAM[5]);
@@ -316,9 +317,9 @@
     rect(0, CFRONT - 2, W, 3, WOOD[5]);
     rect(0, CFRONT - 2, W, 1, WOOD[6]);
     for (let x = 0; x < W; x += 12) {
-      const t = hash(x * 3) < 0.35 ? 4 : 3;
+      const t = hash(x * 3) < 0.35 ? 5 : 4;
       for (let y = CFRONT + 1; y < CBASE; y++) px(x, y, WOOD[t]);
-      for (let y = CFRONT + 1; y < CBASE; y++) px(x + 1, y, WOOD[t - 1]);
+      for (let y = CFRONT + 1; y < CBASE; y++) px(x + 1, y, WOOD[t - 2]);
     }
     rect(0, CFRONT, W, 1, WOOD[1]);
     rect(0, CBASE - 4, W, 4, WOOD[3]);
@@ -412,7 +413,7 @@
     // torso, apron, arms
     poly([cx - 17, 198, cx - 14, 158, cx - 8, 150, cx + 8, 150, cx + 14, 158, cx + 17, 198], WOOD[2]);
     poly([cx - 13, 198, cx - 11, 166, cx - 6, 161, cx + 6, 161, cx + 11, 166, cx + 13, 198], CREAM[2]);
-    for (let y = 162; y < 198; y += 3) for (let x = cx - 12; x < cx + 12; x++) if (hash(x * 5 + y) < 0.25) px(x, y, CREAM[2]);
+    for (let y = 162; y < 198; y += 3) for (let x = cx - 12; x < cx + 12; x++) if (hash(x * 5 + y) < 0.12) px(x, y, CREAM[2]);
     line(cx - 8, 166, cx - 5, 158, CREAM[4], 1);
     line(cx + 8, 166, cx + 5, 158, CREAM[4], 1);
     rect(cx - 2, 168, 5, 4, CREAM[2]);
@@ -577,16 +578,17 @@
     { x: 330, y: 88, r: 155, i: 1.45, c: [1.0, 0.58, 0.28] },     // pendant over the cakes
     { x: 378, y: 108, r: 210, i: 0.55, c: [0.44, 0.60, 1.0] },    // the moon through the window
     { x: 449, y: 174, r: 54, i: 0.70, c: [1.0, 0.72, 0.36] },     // the candle
-    { x: 250, y: 204, r: 210, i: 0.46, c: [1.0, 0.68, 0.40] },    // the counter's bounce
+    { x: 240, y: 206, r: 240, i: 0.62, c: [1.0, 0.70, 0.42] },    // the counter's bounce
+    { x: 340, y: 214, r: 150, i: 0.34, c: [1.0, 0.66, 0.40] },    // its warm side
     { x: 150, y: 246, r: 170, i: 0.22, c: [1.0, 0.60, 0.34] },    // the floor's warm wash
   ];
-  const AMB = [0.175, 0.160, 0.195];
+  const AMB = [0.195, 0.180, 0.215];
 
   function occluded(x, y, lx, ly) {
     // march from the px toward the light; an object between it and the lamp shades it
     let s = 1;
-    for (let k = 1; k <= 12; k++) {
-      const t = k / 13;
+    for (let k = 1; k <= 9; k++) {
+      const t = k / 10;
       const sx = Math.round(x + (lx - x) * t), sy = Math.round(y + (ly - y) * t);
       if (Math.abs(sx - x) + Math.abs(sy - y) < 4) continue;
       for (let o = 0; o < OCC.length; o++) {
@@ -594,7 +596,7 @@
         // an object never shades itself
         const self = x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
         if (self) continue;
-        if (sx >= r[0] && sx < r[0] + r[2] && sy >= r[1] && sy < r[1] + r[3]) { s = 0.16; k = 13; break; }
+        if (sx >= r[0] && sx < r[0] + r[2] && sy >= r[1] && sy < r[1] + r[3]) { s = 0.42; k = 99; break; }
       }
     }
     return s;
@@ -733,7 +735,7 @@
       const ca = Math.cos(a), sa = Math.sin(a);
       const P = (dx, dy) => [Math.round(p.x + dx * ca - dy * sa), Math.round(p.y + dx * sa + dy * ca)];
       const l0 = P(-9, p.len - 3), l1 = P(9, p.len - 3);
-      iline(l0[0], l0[1], l1[0], l1[1], [255, 214, 150], 0.95, 2);
+      iline(l0[0], l0[1], l1[0], l1[1], [255, 226, 176], 0.5, 1);
       const b = P(0, p.len + 1);
       irect(b[0] - 2, b[1], 4, 3, [255, 246, 220], 1);
       for (let k = 0; k < 3; k++) addPx(b[0] - 1 + k, b[1] - 1, [255, 230, 170], 0.5);
