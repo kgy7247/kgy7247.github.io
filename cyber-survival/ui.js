@@ -895,6 +895,7 @@
           break;
         case 'missionReset':
           toast('새로운 일일 임무 3개', '', 'log');
+          if (sheetOpen) renderSheet();
           break;
         case 'trade':
           A.play('coin');
@@ -1119,7 +1120,6 @@
         '<div><div class="nm" style="color:' + C.rarity[e.item.tier].color + '">' + esc(e.item.name) + '</div>' +
         '<div class="st">' + statLine(e.item) + '</div><div class="fl">' + esc(e.item.flavor) + '</div></div></div>';
       A.play('item');
-      floatAtRes('scrap', 0);
     }
     for (var k in e.gained) floatAtRes(k, e.gained[k]);
     if (!firstExpDone) {

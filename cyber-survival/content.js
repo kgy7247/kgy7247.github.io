@@ -432,8 +432,8 @@
           { who: 'luna', text: '코어 타워 좌표도 찾았어. 준비되면 알려줘.' }
         ],
         goals: [
-          { type: 'res', key: 'chip', n: 6, label: '데이터칩 6개 보유' },
-          { type: 'fac', id: 'cyber', lv: 2, label: '사이버네틱 개조 Lv.2' },
+          { type: 'res', key: 'chip', n: 14, label: '데이터칩 14개 보유' },
+          { type: 'fac', id: 'cyber', lv: 3, label: '사이버네틱 개조 Lv.3' },
           { type: 'hp', n: 70, label: '체력 70% 이상 유지' }
         ],
         reward: { scrap: 420, cell: 160, chip: 3, ration: 10 },
