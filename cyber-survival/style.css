@@ -401,7 +401,7 @@ body.crit .scene-tint { box-shadow: inset 0 0 130px rgba(255, 60, 48, .4); anima
 .sheet-head h2 { margin: 0; font-size: 14px; font-weight: 400; color: var(--amber-2); letter-spacing: .5px; flex: 1; }
 .sheet-head .sub { font-size: 10px; color: var(--dim); }
 .sheet-body {
-  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   padding: 10px 12px calc(16px + var(--safe-b));
   display: grid; gap: 10px;
   align-content: start;
@@ -610,7 +610,7 @@ body.crit .scene-tint { box-shadow: inset 0 0 130px rgba(255, 60, 48, .4); anima
 .radio { display: grid; gap: 6px; }
 .msg { display: flex; gap: 7px; align-items: flex-start; }
 .msg .av { width: 22px; height: 22px; border: 1px solid var(--line-2); flex: 0 0 auto; overflow: hidden; background: #06090e; }
-.msg .av img { width: 100%; height: 100%; object-fit: cover; }
+.msg .av img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.45); }
 .msg .bub {
   font-size: 10.5px; color: #cfd8e0; background: rgba(15, 22, 30, .9);
   border: 1px solid #1c2836; border-radius: 3px; padding: 4px 7px;
@@ -704,7 +704,7 @@ body.crit .scene-tint { box-shadow: inset 0 0 130px rgba(255, 60, 48, .4); anima
 .dialogue { display: grid; gap: 9px; }
 .dlg { display: flex; gap: 8px; align-items: flex-start; }
 .dlg .av { width: 34px; height: 34px; border: 2px solid var(--line-2); overflow: hidden; flex: 0 0 auto; background: #06090e; }
-.dlg .av img { width: 100%; height: 100%; object-fit: cover; }
+.dlg .av img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.35); }
 .dlg .who { font-size: 9px; color: var(--cyan); margin-bottom: 1px; }
 .dlg.kai .who { color: var(--amber); }
 .dlg .txt { font-size: 11.5px; color: #dbe3ea; line-height: 1.5; }
@@ -716,7 +716,7 @@ body.crit .scene-tint { box-shadow: inset 0 0 130px rgba(255, 60, 48, .4); anima
   padding: 3px 7px; border: 1px solid #2b3a47; border-radius: 3px;
   background: #0a1017; font-size: 10.5px; font-variant-numeric: tabular-nums;
 }
-.reward .ico { width: 12px; height: 12px; }
+.reward .ico { width: 13px; height: 13px; opacity: .9; }
 
 .itemdrop {
   display: flex; align-items: center; gap: 9px;
