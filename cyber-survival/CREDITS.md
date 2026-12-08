@@ -19,7 +19,7 @@ index.html 을 열면 바로 실행됩니다. (빌드 과정 없음)
 | `style.css` | 픽셀 사이버펑크 UI |
 | `content.js` | 세계관·챕터·시설·장비·루나 대사 데이터 |
 | `core.js` | 게임 규칙 시뮬레이션 (DOM 비의존, Node에서도 실행 가능) |
-| `sprites.js` | SD 도트 캐릭터(카이·루나) 픽셀 스프라이트 |
+| `sprites.js` | SD 픽셀아트 스프라이트 로더 (`kai_*.png`, `luna_*.png` 생성형 아트, 마젠타 크로마키 → 투명 PNG) |
 | `audio.js` | Web Audio 절차 생성 BGM·효과음 |
 | `ui.js` | 화면 렌더링, 단면 벙커 연출, 저장 |
 
