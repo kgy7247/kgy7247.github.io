@@ -36,10 +36,10 @@
   var TORDER = ['gatling', 'laser', 'emp', 'missile'];
 
   var ENEMY = {
-    drone: { hp: 38, speed: 42, reward: 7, dmg: 4, spr: 'enemy_drone', rad: 15, sprK: 1.0, name: '정찰 드론' },
-    runner: { hp: 44, speed: 66, reward: 9, dmg: 6, spr: 'enemy_runner', rad: 15, sprK: 0.95, name: '자폭 러너' },
-    mech: { hp: 190, speed: 27, reward: 22, dmg: 11, spr: 'enemy_mech', rad: 21, sprK: 1.0, name: '중장갑 메카' },
-    boss: { hp: 2000, speed: 16, reward: 160, dmg: 30, spr: 'enemy_boss', rad: 32, sprK: 1.25, name: '보스 워커' }
+    drone: { hp: 80, speed: 42, reward: 8, dmg: 4, spr: 'enemy_drone', rad: 15, sprK: 1.0, name: '정찰 드론' },
+    runner: { hp: 90, speed: 64, reward: 10, dmg: 6, spr: 'enemy_runner', rad: 15, sprK: 0.95, name: '자폭 러너' },
+    mech: { hp: 380, speed: 26, reward: 26, dmg: 11, spr: 'enemy_mech', rad: 21, sprK: 1.0, name: '중장갑 메카' },
+    boss: { hp: 2800, speed: 16, reward: 200, dmg: 30, spr: 'enemy_boss', rad: 32, sprK: 1.25, name: '보스 워커' }
   };
 
   /* 슬롯 좌표: 배경 이미지 기준 비율 (u, v) */
@@ -717,7 +717,7 @@
   function buildWave(n) {
     var hpMul = Math.pow(1.155, n - 1) * (1 + Math.max(0, n - 10) * 0.035);
     var list = [];
-    var drones = 6 + Math.round(n * 1.5);
+    var drones = 6 + Math.round(n * 1.3);
     var runners = n >= 3 ? Math.round((n - 2) * 0.9) : 0;
     var mechs = n >= 4 ? Math.round((n - 3) * 0.7) : 0;
     var i;
@@ -1588,8 +1588,12 @@
       if (spr && spr.complete && spr.width) {
         ctx.drawImage(spr, xy.x - wdt / 2 + ox, xy.y + 10 * k - hgt + oy, wdt, hgt);
       } else {
+        /* 로딩 중 대비 실루엣 */
+        ctx.fillStyle = '#0c1622';
+        ctx.fillRect(xy.x - 9 * k, xy.y - 2 * k, 18 * k, 12 * k);
+        ctx.fillRect(xy.x - 4 * k, xy.y - 20 * k, 8 * k, 18 * k);
         ctx.fillStyle = t.color;
-        ctx.fillRect(xy.x - 10 * k, xy.y - 30 * k, 20 * k, 34 * k);
+        ctx.fillRect(xy.x - 2 * k, xy.y - 17 * k, 4 * k, 5 * k);
       }
 
       /* 레벨 배지 */

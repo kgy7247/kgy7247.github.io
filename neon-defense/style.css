@@ -274,7 +274,7 @@ body {
 
 /* ───────── SHEET ───────── */
 .sheet-bg {
-  position: fixed; inset: 0; z-index: 40; background: rgba(2, 5, 12, .66);
+  position: fixed; inset: 0; z-index: 40; background: rgba(2, 5, 12, .5);
   opacity: 0; pointer-events: none; transition: opacity .18s;
   backdrop-filter: blur(1px);
 }
@@ -342,7 +342,7 @@ body {
 .modal {
   position: fixed; inset: 0; z-index: 50;
   display: grid; place-items: center; padding: 16px;
-  background: rgba(2, 4, 10, .82);
+  background: rgba(2, 4, 10, .74);
   animation: fadeIn .2s;
 }
 @keyframes fadeIn { from { opacity: 0; } }
