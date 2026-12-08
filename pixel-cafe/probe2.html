@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><title>probe2</title>
+<style>html,body{margin:0;height:100%;background:#000}canvas{width:100vw;height:100vh;display:block;image-rendering:pixelated}</style></head>
+<body style="color:#ddd;font:12px monospace"><canvas id="view"></canvas><pre id="s" style="position:fixed;left:0;bottom:0"></pre>
+<script type="module">
+  const s = document.getElementById('s');
+  const log = (m, keep) => { s.textContent = (keep ? s.textContent + '\n' : '') + m; document.title = m; };
+  const q = new URLSearchParams(location.search);
+  const step = Number(q.get('step') || 1);
+  try {
+    const px = await import('./engine/pixelcore.js');
+    const scene = await import('./scene.js');
+    log('step ' + step + ': bake');
+    await new Promise((r) => setTimeout(r, 30));
+    const BAKED = px.bakeScene({ seed: 7, view: [scene.W, scene.H], layers: scene.LAYERS, stages: scene.STAGES });
+    log('step ' + step + ': baked, creating app');
+    await new Promise((r) => setTimeout(r, 30));
+    const PENDANTS = [{ x: 120, y: 20, len: 58, phase: 0 }, { x: 330, y: 20, len: 52, phase: 2.1 }];
+    const WOOD = scene.PALETTE;  // just a colour source for the probe
+    function drawPendant(r, p, t) {
+      const a = Math.round(Math.sin(t * 0.9 + p.phase) * 2) / p.len;
+      const sx = p.x, sy = p.y, ca = Math.cos(a), sa = Math.sin(a);
+      const P = (dx, dy) => [Math.round(sx + dx * ca - dy * sa), Math.round(sy + dx * sa + dy * ca)];
+      r.batch.style({ z: 0.34, occ: 0, emis: 0, outline: null, shade: 'flat' });
+      const c0 = P(0, 2), c1 = P(0, p.len - 14);
+      r.batch.line(c0[0], c0[1], c1[0], c1[1], 1, 0x44281a);
+      const s0 = P(-5, p.len - 14), s1 = P(5, p.len - 14), s2 = P(10, p.len - 2), s3 = P(-10, p.len - 2);
+      r.batch.poly([s0[0], s0[1], s1[0], s1[1], s2[0], s2[1], s3[0], s3[1]], 0x6b4a30);
+      const l0 = P(-9, p.len - 3), l1 = P(9, p.len - 3);
+      r.batch.style({ z: 0.34, occ: 0, emis: 96, outline: null, shade: 'flat' });
+      r.batch.line(l0[0], l0[1], l1[0], l1[1], 2, 0xffc069);
+      r.batch.style({ z: 0.339, occ: 0, emis: 150, outline: null, shade: 'flat' });
+      const b = P(0, p.len + 1);
+      r.batch.rect(b[0] - 2, b[1], 4, 3, 0xfff2dc);
+      return b;
+    }
+    const SC = {
+      camera: { x: 0, y: 0 },
+      enter() { log('step ' + step + ': enter'); app.renderer.setEnvironment(scene.ENV); app.renderer.preloadPalette('cafe'); app.setLayers(BAKED); log('step ' + step + ': entered'); },
+      render(r) {
+        if (step >= 2) for (const p of PENDANTS) {
+          const b = step >= 3 ? drawPendant(r, p, r.time) : [p.x, p.y + p.len];
+          r.addLight({ x: b[0], y: b[1] + 2, color: [1, 0.55, 0.3], intensity: 1.5, radius: 132, kind: 'point', important: true, name: 'pendant', gi: 1.2 });
+        }
+        if (step >= 4) r.addLight({ x: 380, y: 120, color: [0.4, 0.55, 1], intensity: 0.55, radius: 150, kind: 'point', soft: true, aspect: 1.35, gi: 0.5, name: 'window' });
+        if (step >= 5) {
+          r.fx.style({ blend: 'alpha', lit: false, gain: 1, z: 0.36 });
+          for (let i = 0; i < 12; i++) r.fx.rect(172, 140 + i * 3, 3, 2, 0xe8dcc8, 0.3);
+        }
+        if (step >= 6) {
+          r.fx.style({ blend: 'alpha', lit: false, gain: 1, on: [0.58, 1], air: true, z: 0.58 });
+          for (let i = 0; i < 40; i++) r.fx.line(310 + i * 3, 40 + i, 311 + i * 3, 50 + i, 1, 0xa8c4e8, 0.4);
+        }
+      },
+      time() {},
+    };
+    const app = await px.createApp({ canvas: document.getElementById('view'), width: scene.W, height: scene.H, seed: 7, scenes: { main: (a) => SC }, initial: 'main', rendererOptions: { depth: px.DEPTH } });
+    log('step ' + step + ': app ready');
+    app.start();
+    setTimeout(() => log('step ' + step + ': running ' + Math.round(app.fps || 0) + 'fps'), 1500);
+  } catch (e) { log('ERR ' + (e && e.stack || e), true); }
+</script></body></html>
