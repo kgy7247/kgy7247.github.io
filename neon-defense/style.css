@@ -466,13 +466,13 @@ body {
 }
 
 .vn {
-  position: absolute; left: 0; right: 0; bottom: calc(34px + env(safe-area-inset-bottom));
+  position: absolute; left: 0; right: 0; bottom: calc(26px + env(safe-area-inset-bottom));
   padding: 0 12px;
   display: flex; flex-direction: column; gap: 8px;
 }
 .vn-portrait {
   position: relative; align-self: flex-start;
-  width: 132px; height: 132px; flex: 0 0 auto;
+  width: 168px; height: 168px; flex: 0 0 auto;
   border: 2px solid #2b7f99;
   box-shadow: 0 0 22px rgba(67, 232, 255, .28);
   overflow: hidden; background: #060d17;
