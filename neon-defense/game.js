@@ -498,7 +498,7 @@
       shockRing(p.x, p.y, 10, 200 * k, '#43e8ff', 0.7, 3);
       say(5);
       hitstop(60); shake(10);
-      G.bossBar = 0;
+      G.bossBar = 0; G.boss = null;
       if (A) A.setBossMode(false);
       toast('보스 격추!');
     } else {
@@ -1256,7 +1256,7 @@
         shockRing(gp.x, gp.y - 4 * k, 8, 86 * k, '#ff5a6e', 0.45, 3);
         shockRing(gp.x, gp.y - 4 * k, 4, 52 * k, '#8fe8ff', 0.3, 1.5);
         textFx(gp.x, gp.y - 20 * k, '-' + Math.round(dmg), '#ff6a7a', 12, -46);
-        if (e.boss) { G.bossBar = 0; if (A) A.setBossMode(false); }
+        if (e.boss) { G.bossBar = 0; G.boss = null; if (A) A.setBossMode(false); }
         G.enemies.splice(i, 1);
         if (G.shield <= 0) { G.shield = 0; updateHud(); gameOver(); return; }
         updateHud();
