@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2040, 번식의 시대 · 1화 스무 살, 개방권 — 웹툰</title>
+<meta name="description" content="2040년 서울, 스무 살 생일 아침 이현지에게 성인 개방권이 발급되었다. 노벨피아 소설 『2040, 번식의 시대』 1화를 웹툰으로 옮긴 8컷 페이지.">
+<meta name="theme-color" content="#0a0a10">
+<meta property="og:title" content="2040, 번식의 시대 · 1화 스무 살, 개방권">
+<meta property="og:description" content="스무 살 생일 아침, 휴대폰이 진동했다. — 8컷 모바일 웹툰">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#191922;
+    --paper:#fdfbf7;
+    --accent:#e2688f;
+    --accent-soft:#f7d4e0;
+    --night:#0a0a10;
+    --night-2:#12121a;
+    --line:rgba(255,255,255,.12);
+    --max:480px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--night);color:#eee;
+    font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",-apple-system,BlinkMacSystemFont,sans-serif;
+    word-break:keep-all;overflow-x:hidden;
+  }
+  img{display:block;width:100%;height:auto}
+  a{color:inherit;text-decoration:none}
+
+  /* ---------- fixed chrome ---------- */
+  .chrome{position:fixed;top:0;left:0;right:0;z-index:60;pointer-events:none}
+  .bar{height:2px;background:rgba(255,255,255,.08)}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e2688f,#f4a7c0);box-shadow:0 0 8px rgba(226,104,143,.7)}
+  .topbar{
+    margin:0 auto;max-width:var(--max);height:44px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 14px;background:rgba(10,10,16,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(255,255,255,.07);pointer-events:auto;
+  }
+  .tb-title{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:-.01em;color:#f2eef4}
+  .tb-title .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  .tb-ep{font-size:11px;font-weight:700;color:#f4c6d6;border:1px solid rgba(226,104,143,.45);border-radius:999px;padding:3px 9px;letter-spacing:.02em}
+
+  /* ---------- viewer ---------- */
+  .viewer{max-width:var(--max);margin:0 auto;background:#08080c;padding-top:46px;padding-bottom:0;overflow:hidden}
+  .panel{position:relative;margin:0;background:#000;overflow:hidden}
+  .panel+.panel{margin-top:5px}
+  .panel img{user-select:none;-webkit-user-drag:none}
+
+  /* speech bubbles */
+  .b{
+    position:absolute;z-index:3;margin:0;max-width:86%;
+    background:rgba(255,255,255,.97);color:var(--ink);
+    border-radius:16px;padding:9px 13px 10px;
+    font-size:14px;line-height:1.5;font-weight:500;letter-spacing:-.01em;
+    box-shadow:0 3px 14px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.5) inset;
+    border:1px solid rgba(0,0,0,.06);
+  }
+  .b::after{content:"";position:absolute;width:12px;height:12px;background:inherit;border:inherit;border-width:0 1px 1px 0;
+    transform:rotate(45deg);border-radius:0 0 3px 0}
+  .b.tail-bl::after{left:22px;bottom:-7px}
+  .b.tail-br::after{right:22px;bottom:-7px;transform:rotate(45deg)}
+  .b.tail-tl::after{left:22px;top:-7px;transform:rotate(225deg);border-radius:0 0 3px 0}
+  .b.tail-tr::after{right:22px;top:-7px;transform:rotate(225deg);border-radius:0 0 3px 0}
+  .b.tight{font-size:13.5px;padding:7px 12px 8px;border-radius:14px}
+  .b .who{display:block;font-size:10.5px;font-weight:900;color:var(--accent);letter-spacing:.02em;margin-bottom:2px}
+  .b.soft{background:rgba(252,244,246,.97)}
+  .b.think{background:rgba(255,255,255,.9);border-radius:22px;font-style:normal;color:#4a4a55;font-size:13px}
+  .b.think::after{display:none}
+
+  /* narration */
+  .n{
+    position:absolute;z-index:2;margin:0;
+    font-family:"Noto Serif KR","Nanum Myeongjo",serif;
+    color:#fbf6ee;font-size:13px;line-height:1.7;letter-spacing:-.01em;font-weight:400;
+    background:rgba(9,9,13,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    border-left:2px solid rgba(226,104,143,.9);
+    padding:7px 11px 8px;border-radius:0 8px 8px 0;
+    box-shadow:0 2px 10px rgba(0,0,0,.25);
+  }
+  .n em{font-style:normal;color:#f6c9d8}
+
+  /* system notification */
+  .sys{
+    position:absolute;z-index:4;left:5%;width:90%;
+    background:rgba(250,250,252,.94);color:#15151c;border-radius:15px;padding:10px 12px 11px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.5);
+  }
+  .sys-top{display:flex;align-items:center;gap:7px;font-size:10px;color:#6c6c78;font-weight:700;letter-spacing:.01em;margin-bottom:5px}
+  .sys-badge{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:5px;
+    background:linear-gradient(135deg,#e2688f,#b8436a);color:#fff;font-size:9.5px;font-weight:900;letter-spacing:-.02em}
+  .sys-time{margin-left:auto;font-weight:500;color:#9a9aa6}
+  .sys-title{font-size:14px;font-weight:900;margin:0 0 3px;letter-spacing:-.02em;color:#111119}
+  .sys-body{margin:0;font-size:11.5px;line-height:1.55;color:#4d4d59;font-weight:400}
+  .sys-cta{margin-top:8px;display:flex;gap:6px}
+  .sys-cta span{flex:1;text-align:center;font-size:11px;font-weight:700;padding:6px 0;border-radius:9px;background:#f0eef4;color:#5b5b68}
+  .sys-cta span.on{background:linear-gradient(135deg,#e2688f,#c9507a);color:#fff}
+
+  /* sound effects */
+  .sfx{position:absolute;z-index:5;font-weight:900;color:#fff;letter-spacing:.06em;
+    text-shadow:0 0 10px rgba(120,255,190,.95),0 0 26px rgba(120,255,190,.55),0 2px 3px rgba(0,0,0,.45)}
+  .sfx.pink{text-shadow:0 0 10px rgba(255,150,190,.95),0 0 24px rgba(255,120,170,.6),0 2px 3px rgba(0,0,0,.45)}
+  @keyframes beat{0%,100%{transform:scale(1)}18%{transform:scale(1.13)}36%{transform:scale(.98)}52%{transform:scale(1.08)}}
+  .beat{animation:beat 1.6s ease-in-out infinite}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ---------- title card ---------- */
+  .titlecard{
+    position:relative;padding:52px 26px 44px;text-align:left;overflow:hidden;
+    background:
+      radial-gradient(120% 65% at 80% 0%,rgba(226,104,143,.34),transparent 60%),
+      radial-gradient(90% 60% at 0% 100%,rgba(86,96,180,.28),transparent 62%),
+      linear-gradient(180deg,#0d0d16,#0a0a10 70%);
+  }
+  .titlecard::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:16px 16px;opacity:.5;pointer-events:none}
+  .tc-kicker{font-size:10px;letter-spacing:.32em;color:#f0a9c1;font-weight:700;margin:0 0 14px}
+  .tc-kicker b{color:#fff}
+  .titlecard h1{font-family:"Noto Serif KR","Nanum Myeongjo",serif;font-size:37px;line-height:1.2;margin:0 0 12px;color:#fdfaff;font-weight:700;letter-spacing:-.03em}
+  .titlecard h1 span{display:block;font-size:15px;font-family:"Noto Sans KR",sans-serif;font-weight:500;color:#c9c2d2;letter-spacing:.02em;margin-top:12px}
+  .tc-ep{display:inline-block;font-size:12px;font-weight:700;color:#ffe6ef;background:rgba(226,104,143,.18);border:1px solid rgba(226,104,143,.45);border-radius:999px;padding:5px 12px;margin:0 0 18px}
+  .tc-note{font-size:11.5px;line-height:1.7;color:#8e8899;margin:0}
+  .tc-scroll{margin-top:26px;font-size:10.5px;letter-spacing:.22em;color:#7c7688}
+  .tc-scroll::after{content:"";display:block;width:1px;height:26px;margin:10px 0 0 2px;background:linear-gradient(#e2688f,transparent)}
+
+  /* ---------- outro ---------- */
+  .outro{padding:44px 24px 54px;text-align:center;
+    background:radial-gradient(120% 70% at 50% 0%,rgba(226,104,143,.16),transparent 62%),#0a0a10;border-top:1px solid rgba(255,255,255,.06)}
+  .o-eyebrow{font-size:11px;font-weight:900;letter-spacing:.3em;color:#f0a9c1;margin:0 0 14px}
+  .outro h2{font-family:"Noto Serif KR","Nanum Myeongjo",serif;font-size:21px;line-height:1.5;color:#fdfaff;margin:0 0 26px;font-weight:700;letter-spacing:-.02em}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:14px;font-size:14px;font-weight:800;letter-spacing:-.01em;margin:0 0 10px;
+    transition:transform .15s ease,filter .15s ease}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:linear-gradient(135deg,#e2688f,#c14a72);color:#fff;box-shadow:0 10px 24px rgba(200,70,110,.32)}
+  .btn.ghost{background:rgba(255,255,255,.06);color:#e8e4ee;border:1px solid rgba(255,255,255,.14)}
+  .o-note{font-size:10.5px;color:#6d6878;line-height:1.7;margin:22px 0 0}
+  .o-note a{color:#a99fb8;text-decoration:underline;text-underline-offset:2px}
+
+  @media (max-width:360px){
+    .b{font-size:13px;padding:8px 11px}
+    .n{font-size:12px}
+    .titlecard h1{font-size:33px}
+  }
+</style>
+</head>
+<body>
+
+<div class="chrome">
+  <div class="bar"><i id="progress"></i></div>
+  <div class="topbar">
+    <div class="tb-title"><span class="dot"></span>2040, 번식의 시대</div>
+    <div class="tb-ep">1화 · 개방권</div>
+  </div>
+</div>
+
+<main class="viewer">
+
+  <section class="titlecard">
+    <p class="tc-kicker"><b>NOVELPIA</b> ORIGINAL · WEBTOON</p>
+    <h1>2040,<br>번식의 시대<span>스무 살, 모든 것이 열린 아침</span></h1>
+    <p class="tc-ep">1화. 스무 살, 개방권</p>
+    <p class="tc-note">원작 소설 『2040, 번식의 시대』 1화를<br>모바일 웹툰 8컷으로 옮겼습니다.</p>
+    <p class="tc-scroll">SCROLL</p>
+  </section>
+
+  <!-- CUT 1 -->
+  <section class="panel" id="cut1">
+    <img src="img/cut1.webp" width="1024" height="1536" alt="스무 살 생일 아침, 침대에서 휴대폰을 끌어안은 이현지" fetchpriority="high">
+    <p class="n" style="left:5%;top:2.4%;width:66%">스무 살 생일 아침,<br>휴대폰이 진동했다.</p>
+    <div class="sys" style="top:63%">
+      <div class="sys-top"><span class="sys-badge">19</span>성인 인증 시스템<span class="sys-time">오전 7:02</span></div>
+      <p class="sys-title">성인 개방권이 발급되었습니다</p>
+      <p class="sys-body">오늘부터 성인 전용 시설과 제품을<br>이용할 수 있습니다.</p>
+      <div class="sys-cta"><span>나중에</span><span class="on">확인</span></div>
+    </div>
+  </section>
+
+  <!-- CUT 2 -->
+  <section class="panel" id="cut2">
+    <img src="img/cut2.webp" width="1024" height="1536" alt="아침 식탁, 부모님 앞에서 고개를 숙인 현지" loading="lazy">
+    <p class="n" style="left:5%;top:2.2%;width:60%">식탁에서는 아무 일도 없었다는 듯<br>된장찌개가 끓고 있었다.</p>
+    <p class="b tight tail-tr" style="right:4%;top:59%;width:48%;text-align:right">
+      <span class="who">아빠</span>요즘 젊은 애들은 좋겠어.<br>우리 때는 눈치 보느라 바빴는데.
+    </p>
+    <p class="b tight tail-tr soft" style="left:4%;top:76%;width:47%">
+      <span class="who">엄마</span>그래도 무리하면 안 돼.<br>네 몸이 먼저야.
+    </p>
+  </section>
+
+  <!-- CUT 3 -->
+  <section class="panel" id="cut3">
+    <img src="img/cut3.webp" width="1024" height="1536" alt="봄 캠퍼스, 윤채아가 현지의 팔을 붙잡고 속삭이는 장면" loading="lazy">
+    <p class="b tail-tl" style="left:4%;top:6%;width:58%">
+      <span class="who">윤채아</span>받았지? 개방권.
+    </p>
+    <p class="b tight tail-br soft" style="right:5%;top:12%;width:34%;text-align:right">조용히 해.</p>
+    <p class="b tail-bl" style="left:5%;top:74%;width:62%">
+      <span class="who">윤채아</span>왜? 이제 합법인데.<br>오늘 수업 끝나고 쉼터 구경 가자.
+    </p>
+  </section>
+
+  <!-- CUT 4 -->
+  <section class="panel" id="cut4">
+    <img src="img/cut4.webp" width="1024" height="1536" alt="편의점 성인 인증 단말기에 손바닥을 올리는 장면과 분홍빛 루멘 병" loading="lazy">
+    <p class="n" style="left:5%;top:2.2%;width:70%">루멘. 정부가 유통을 허가한<br><em>쾌락 증폭제</em>였다.</p>
+    <span class="sfx" style="left:31%;top:46%;font-size:30px;transform:rotate(-7deg)">삑—</span>
+    <p class="b tight tail-bl" style="left:4%;top:78%;width:52%">
+      <span class="who">윤채아</span>처음이면 반 병부터.<br>너처럼 민감한 애는 조심해야 해.
+    </p>
+  </section>
+
+  <!-- CUT 5 -->
+  <section class="panel" id="cut5">
+    <img src="img/cut5.webp" width="1024" height="1536" alt="휴식 공간 24시 로비, 안내 데스크의 강서준" loading="lazy">
+    <p class="n" style="left:5%;top:2.2%;width:72%">‘휴식 공간 24시’.<br>자동문이 열리자 은은한 향과<br>따뜻한 공기가 밀려왔다.</p>
+    <p class="b tail-tr" style="right:4%;top:29%;width:50%;text-align:right">
+      <span class="who">강서준</span>처음 오셨나요?
+    </p>
+    <p class="b tight tail-bl soft" style="left:5%;top:73%;width:52%">
+      <span class="who">이현지</span>네, 오늘 스무 살 됐어요.
+    </p>
+  </section>
+
+  <!-- CUT 6 -->
+  <section class="panel" id="cut6">
+    <img src="img/cut6.webp" width="1024" height="1536" alt="태블릿을 넘기는 강서준의 손과 얼굴이 빨개진 현지" loading="lazy">
+    <p class="n" style="left:5%;top:2.2%;width:66%">길고 깨끗한 손이었다.<br>현지는 그 손에서 눈을 떼지 못했다.</p>
+    <p class="b tight tail-br" style="right:3%;top:31%;width:39%;text-align:right">
+      <span class="who">윤채아</span>너 얼굴 빨개.<br>완전 토마토야.
+    </p>
+    <p class="b tight think" style="left:6%;top:48%;width:41%">제가 예민한 거<br>어떻게 아세요?</p>
+    <p class="b tail-bl soft" style="left:4%;top:72%;width:58%">
+      <span class="who">강서준</span>감각이 예민한 분은<br>반 병도 강할 수 있어요.
+    </p>
+  </section>
+
+  <!-- CUT 7 -->
+  <section class="panel" id="cut7">
+    <img src="img/cut7.webp" width="1024" height="1536" alt="해 질 녘 라운지, 홀로 남은 현지가 루멘 반 병을 든 장면" loading="lazy">
+    <p class="n" style="left:5%;top:2.2%;width:66%">해가 지고, 혼자 남았다.<br>루멘 반 병. 마실까, 말까.</p>
+    <span class="sfx pink beat" style="left:6%;top:58%;font-size:22px">두근</span>
+    <span class="sfx pink beat" style="left:58%;top:47%;font-size:17px;animation-delay:.35s">두근</span>
+    <p class="b tight tail-tl" style="right:3%;top:74%;width:44%">…조금, 뜨거워요.</p>
+  </section>
+
+  <!-- CUT 8 -->
+  <section class="panel" id="cut8">
+    <img src="img/cut8.webp" width="1024" height="1536" alt="물컵을 건네는 강서준과 손끝이 닿는 현지" loading="lazy">
+    <p class="b tail-tr" style="right:4%;top:2%;width:52%;text-align:right">
+      <span class="who">강서준</span>오늘은 여기까지<br>하는 게 좋겠어요.
+    </p>
+    <p class="b tight tail-tl soft" style="left:4%;top:56%;width:46%">
+      <span class="who">이현지</span>다음에 또 와도 돼요?
+    </p>
+    <p class="b tail-tr" style="right:4%;top:78%;width:62%;text-align:right">
+      <span class="who">강서준</span>물론이죠. 다만,<br>본인이 원해서 오세요.
+    </p>
+  </section>
+
+  <section class="outro">
+    <p class="o-eyebrow">1화 · 끝</p>
+    <h2>스무 살의 첫날,<br>그녀가 고른 것은 자유였다.</h2>
+    <a class="btn primary" href="https://novelpia.com/viewer/6420655" target="_blank" rel="noopener">2화 보러 가기 <span aria-hidden="true">→</span></a>
+    <a class="btn ghost" href="https://novelpia.com/novel/471363" target="_blank" rel="noopener">원작 소설 보기</a>
+    <p class="o-note">원작 · 노벨피아 『2040, 번식의 시대』<br>본 페이지는 원작 1화를 웹툰 형식으로 각색한 팬 메이드 작품입니다.</p>
+  </section>
+
+</main>
+
+<script>
+  (function(){
+    var bar = document.getElementById('progress');
+    var ticking = false;
+    function update(){
+      var h = document.documentElement;
+      var max = h.scrollHeight - h.clientHeight;
+      var p = max > 0 ? (h.scrollTop || document.body.scrollTop) / max : 0;
+      bar.style.width = (Math.min(1, Math.max(0, p)) * 100).toFixed(2) + '%';
+      ticking = false;
+    }
+    function onScroll(){ if(!ticking){ ticking = true; requestAnimationFrame(update); } }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    window.addEventListener('resize', onScroll);
+    update();
+  })();
+</script>
+</body>
+</html>
