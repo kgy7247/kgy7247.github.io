@@ -150,11 +150,11 @@ body {
 
 /* 첫 배치 가이드 */
 .guide {
-  position: absolute; z-index: 6; transform: translate(-50%, -100%);
+  position: absolute; z-index: 6; transform: translate(-50%, 0);
   display: flex; flex-direction: column; align-items: center;
   pointer-events: none; animation: guideIn .3s ease-out;
 }
-@keyframes guideIn { from { opacity: 0; transform: translate(-50%, -92%); } }
+@keyframes guideIn { from { opacity: 0; transform: translate(-50%, -6px); } }
 .guide-bubble {
   padding: 6px 10px; font-size: 10px; line-height: 1.45; text-align: center;
   color: #eafcff; white-space: nowrap;
@@ -165,13 +165,13 @@ body {
 }
 .guide-bubble b { color: var(--cyan); }
 .guide-arrow {
-  font-size: 14px; color: var(--cyan); line-height: 1;
+  font-size: 13px; color: var(--cyan); line-height: 1;
   text-shadow: 0 0 10px rgba(67, 232, 255, .9);
   animation: guideBounce .8s ease-in-out infinite;
 }
 @keyframes guideBounce {
   0%, 100% { transform: translateY(0); opacity: .85; }
-  50% { transform: translateY(5px); opacity: 1; }
+  50% { transform: translateY(-5px); opacity: 1; }
 }
 
 .toast {

@@ -338,7 +338,7 @@
     if (!G || !guideEl || !slotXY[0]) return;
     var xy = slotXY[0];
     guideEl.style.left = Math.round(xy.x) + 'px';
-    guideEl.style.top = Math.round(xy.y - 24 * k) + 'px';
+    guideEl.style.top = Math.round(xy.y + 20 * k) + 'px';
   }
   function refreshGuide() {
     if (!G || !guideEl) return;
