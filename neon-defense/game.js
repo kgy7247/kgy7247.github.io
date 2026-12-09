@@ -39,7 +39,7 @@
     drone: { hp: 80, speed: 42, reward: 8, dmg: 4, spr: 'enemy_drone', rad: 15, sprK: 1.0, name: '정찰 드론' },
     runner: { hp: 90, speed: 64, reward: 10, dmg: 6, spr: 'enemy_runner', rad: 15, sprK: 0.95, name: '자폭 러너' },
     mech: { hp: 380, speed: 26, reward: 26, dmg: 11, spr: 'enemy_mech', rad: 21, sprK: 1.0, name: '중장갑 메카' },
-    boss: { hp: 2800, speed: 16, reward: 200, dmg: 30, spr: 'enemy_boss', rad: 32, sprK: 1.25, name: '보스 워커' }
+    boss: { hp: 1800, speed: 16, reward: 200, dmg: 30, spr: 'enemy_boss', rad: 32, sprK: 1.25, name: '보스 워커' }
   };
 
   /* 슬롯 좌표: 배경 이미지 기준 비율 (u, v) */
@@ -225,7 +225,7 @@
   var G = null;
   function freshState() {
     return {
-      phase: 'prep', wave: 0, shield: 100, shieldMax: 100, credits: 160,
+      phase: 'prep', wave: 0, shield: 100, shieldMax: 100, credits: 220,
       kills: 0, speed: 1, muted: false, t: 0,
       slots: SLOTS.map(function (_, i) { return { i: i, lvl: 0, key: null, cd: 0, ang: -Math.PI / 2, recoil: 0, invested: 0, flash: 0 }; }),
       enemies: [], bullets: [], fx: [], texts: [], arcs: [],
