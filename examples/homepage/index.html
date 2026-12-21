@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ▼ 여기를 내 가게·이름으로 바꾸세요 -->
+<title>내 가게 이름 — 한 줄 소개</title>
+<meta name="description" content="내 가게 이름의 한 줄 소개. 예약·문의는 전화 또는 이메일로.">
+<meta name="theme-color" content="#111111">
+<!-- ▲ CellDC 폰 서버용 미니멀 홈페이지 템플릿 · 외부 파일·외부 요청 없음. 상대경로만 사용합니다. -->
+<style>
+  :root{--ink:#111;--body:#555;--mute:#888;--hair:#e7e7e7;--soft:#fafafa;--accent:#111}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);line-height:1.65;word-break:keep-all;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+  a{color:inherit}
+  .wrap{max-width:920px;margin:0 auto;padding:0 22px}
+  header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--hair)}
+  header .wrap{height:60px;display:flex;align-items:center;gap:16px}
+  .brand{font-weight:700;letter-spacing:-.02em;text-decoration:none;font-size:17px}
+  nav{margin-left:auto;display:flex;gap:4px}
+  nav a{font-size:14px;color:var(--body);text-decoration:none;padding:7px 11px;border-radius:999px}
+  nav a:hover{background:var(--soft);color:var(--ink)}
+  .hero{padding:84px 0 72px;border-bottom:1px solid var(--hair);background:var(--soft)}
+  .eyebrow{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--mute);
+    letter-spacing:.04em;text-transform:uppercase;margin:0 0 14px}
+  h1{margin:0;font-size:44px;line-height:1.18;letter-spacing:-.04em;font-weight:700}
+  .lede{margin:18px 0 0;max-width:560px;font-size:18px;color:var(--body)}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+  .btn{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:999px;
+    font-size:15px;font-weight:600;text-decoration:none;border:1px solid var(--hair);background:#fff}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  section{padding:68px 0}
+  h2{margin:0;font-size:28px;line-height:1.25;letter-spacing:-.03em}
+  .sub{margin:10px 0 0;color:var(--body);max-width:620px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+  .card{border:1px solid var(--hair);border-radius:14px;padding:22px;background:#fff}
+  .card .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--mute)}
+  .card h3{margin:8px 0 6px;font-size:18px;letter-spacing:-.02em}
+  .card p{margin:0;color:var(--body);font-size:14.5px}
+  .contact{background:var(--soft);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+  .rows{margin-top:22px;border-top:1px solid var(--hair)}
+  .row{display:flex;gap:18px;padding:14px 0;border-bottom:1px solid var(--hair);font-size:15px}
+  .row .k{width:92px;flex:none;color:var(--mute);font-size:13px}
+  .row .v{color:var(--ink)}
+  footer{padding:36px 0 44px;color:var(--body);font-size:13px}
+  footer address{font-style:normal;display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}
+  footer .sp{margin-top:14px;color:var(--mute);font-size:12px}
+  @media(max-width:720px){
+    h1{font-size:32px}.hero{padding:56px 0 48px}section{padding:48px 0}
+    .grid{grid-template-columns:1fr}nav a{padding:7px 8px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <!-- ▼ 내 상호로 바꾸세요 -->
+    <a class="brand" href="./">내 가게 이름</a>
+    <nav>
+      <a href="#services">서비스</a>
+      <a href="#contact">연락처</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Business Homepage</p>
+      <!-- ▼ 한 줄 소개(가게 성격·지역·강점)를 적으세요 -->
+      <h1>내가 잘하는 일을,<br>한 줄로 설명합니다.</h1>
+      <p class="lede">무엇을 해 드리는지, 어디에 있는지, 어떻게 연락하는지를 한 화면에 담았습니다. 문의는 전화나 이메일로 편하게 주세요.</p>
+      <div class="cta">
+        <a class="btn primary" href="#contact">문의하기</a>
+        <a class="btn" href="#services">서비스 보기</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap">
+      <h2>서비스</h2>
+      <p class="sub">제공하는 일 세 가지를 적어 주세요. 길게 쓰지 않아도 됩니다.</p>
+      <div class="grid">
+        <article class="card">
+          <div class="k">01</div>
+          <h3>서비스 하나</h3>
+          <p>고객이 얻어 가는 것을 중심으로 두어 줄만 설명합니다.</p>
+        </article>
+        <article class="card">
+          <div class="k">02</div>
+          <h3>서비스 둘</h3>
+          <p>가격·소요 시간·예약 방법처럼 고객이 궁금한 것을 한 줄 더합니다.</p>
+        </article>
+        <article class="card">
+          <div class="k">03</div>
+          <h3>서비스 셋</h3>
+          <p>자주 묻는 질문이 있다면 그 답을 여기 적어도 좋습니다.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap">
+      <h2>연락처 · 찾아오는 길</h2>
+      <div class="rows">
+        <div class="row"><span class="k">전화</span><span class="v"><!-- ▼ 예시 번호 대신 본인 연락처 -->02-0000-0000</span></div>
+        <div class="row"><span class="k">이메일</span><span class="v"><!-- ▼ -->hello@example.com</span></div>
+        <div class="row"><span class="k">주소</span><span class="v"><!-- ▼ -->서울시 ○○구 ○○로 00, 1층</span></div>
+        <div class="row"><span class="k">영업시간</span><span class="v"><!-- ▼ -->평일 10:00 – 19:00 (주말·공휴일 휴무)</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <!-- ▼ 사업자 홈페이지면 아래 정보를 본인 사업자 정보로 꼭 바꾸세요. (개인이면 지워도 됩니다.) -->
+    <strong>내 가게 이름</strong>
+    <address>
+      <span>대표자: 홍길동</span>
+      <span>사업자등록번호: 123-45-67890</span>
+      <span>주소: 서울시 ○○구 ○○로 00, 1층</span>
+      <span>연락처: 02-0000-0000 · hello@example.com</span>
+      <span>통신판매업 신고번호: 제0000-○○○○-0000호 (신고한 경우에만)</span>
+    </address>
+    <p class="sp">© 내 가게 이름. CellDC Node로 폰 서버에서 서비스되는 홈페이지입니다.</p>
+  </div>
+</footer>
+
+</body>
+</html>
