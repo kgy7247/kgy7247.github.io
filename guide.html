@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>10분 만에 내 홈페이지, 폰 서버로 열기 — CellDC 가이드</title>
-<meta name="description" content="개인·개인사업자용 CellDC 호스팅 가이드. 안 쓰는 안드로이드폰 한 대에 정적 HTML·Node.js 홈페이지를 올려 Cloudflare 고정 터널과 HTTPS로 공개합니다. 서버비 0원.">
+<meta name="description" content="개인·개인사업자용 CellDC 호스팅 가이드. 안 쓰는 안드로이드폰 한 대에 정적 HTML·Node.js 홈페이지를 올려 Cloudflare 고정 터널과 HTTPS로 공개합니다. 앱 [도움말] 탭의 AI 작업 템플릿 4종(홈페이지·API·대시보드·백업)과 프롬프트 복사까지. 서버비 0원.">
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="10분 만에 내 홈페이지, 폰 서버로 열기 — CellDC">
 <meta property="og:description" content="공폰 한 대 + 도메인 하나. 포트포워딩 없이 HTTPS로 내 홈페이지를 엽니다.">
@@ -197,6 +197,7 @@ footer .fine{width:100%;color:var(--mute);font-size:12.5px;line-height:21px;marg
     <div class="links">
       <a href="./">소개</a>
       <a href="./guide.html" aria-current="page">호스팅 가이드</a>
+      <a href="#templates">작업 템플릿</a>
       <a href="./celldc-releases/">다운로드</a>
       <a class="cta" href="https://play.google.com/store/apps/details?id=com.celldc.node" target="_blank" rel="noopener">Google Play ↗</a>
     </div>
@@ -221,7 +222,7 @@ footer .fine{width:100%;color:var(--mute);font-size:12.5px;line-height:21px;marg
         <span><i>●</i> 약 10분</span>
         <span><i>●</i> 서버비 0원</span>
         <span><i>●</i> HTTPS 자동</span>
-        <span><i>●</i> v0.4.18 자동 워치독</span>
+        <span><i>●</i> v0.4.19 도움말 탭 · AI 템플릿</span>
       </div>
     </div>
 
@@ -234,8 +235,124 @@ footer .fine{width:100%;color:var(--mute);font-size:12.5px;line-height:21px;marg
         <div class="kv"><span class="k">터널</span><span class="v ok">고정 주소 연결됨</span></div>
         <div class="kv"><span class="k">폰</span><span class="v">배터리 보호 80% · 충전 중</span></div>
       </div>
-      <div class="ft"><span>CellDC Node v0.4.18</span><a href="#steps">따라 하기 →</a></div>
+      <div class="ft"><span>CellDC Node v0.4.19</span><a href="#steps">따라 하기 →</a></div>
     </div>
+  </div>
+</section>
+
+<!-- ============ TEMPLATES ============ -->
+<section id="templates" class="alt">
+  <div class="wrap">
+    <p class="eyebrow"><b>TEMPLATES</b> · 앱 [도움말] 탭과 같은 내용 · v0.4.19</p>
+    <h2>AI에게 복사해 붙여넣으면, 끝.</h2>
+    <p class="sub">CellDC Node <b style="color:var(--ink);font-weight:500">v0.4.19</b>부터 앱 아래 <b style="color:var(--ink);font-weight:500">[도움말] 탭</b>에 지금 할 수 있는 작업 템플릿 4종이 들어 있습니다. 프롬프트를 복사해 ChatGPT·Claude·Gemini·피클 같은 AI에게 붙여넣고, 방금 만든 연결 링크를 함께 붙여넣으면 AI가 폰에 직접 설치·배포하고 접속 주소까지 알려 줍니다.</p>
+
+    <div class="note"><b>2단계면 끝납니다.</b><br>
+      ① 앱의 <b>[기기] 탭 → [에이전트 연결 링크 만들기] → [링크 복사]</b> (10분·1회용)<br>
+      ② 아래 템플릿(또는 앱 [도움말] 탭 카드)의 <b>[복사]</b>를 눌러 AI에게 붙여넣고, <b>연결 링크도 함께 붙여넣기</b>
+    </div>
+
+      <article class="card" style="margin-top:16px">
+        <div class="n">TEMPLATE 01 — 개인·사업자 홈페이지 호스팅</div>
+        <h3>① 개인·사업자 홈페이지 호스팅</h3>
+        <p>소개·가게·포트폴리오 홈페이지 한 장을 내 폰에서 공개합니다. 정적 HTML(포트 8080), 사업자 정보 푸터 포함.</p>
+        <div class="code">
+          <div class="bh"><span class="lbl">AI 프롬프트 · ① 개인·사업자 홈페이지 호스팅</span><button type="button" data-copy="t1">복사</button></div>
+<pre id="t1">[내 에이전트 연결 링크 붙여넣기]
+(↑ 이 자리에 [기기] 탭에서 복사한 CellDC 연결 링크를 붙여넣으세요)
+
+위 링크의 CellDC 폰 서버에 아래 내용으로 앱을 만들어 배포해 줘.
+
+[작업 ①] 개인·사업자 홈페이지 호스팅
+- 먼저 링크 주소에서 GET /llms.txt 를 읽어 연결·배포 규격을 확인해 줘.
+- 1회용 코드를 POST /api/pair 로 API 키로 바꿔서 연결해 줘.
+- 정적 HTML 한 파일(index.html)로 내 홈페이지를 만들어 POST /api/apps/deploy 규격으로 배포해 줘.
+  · 앱 id: home / runtime: static / port: 8080 / public: true / autostart: true
+  · source: inline / files: index.html 하나
+- 홈페이지 구성:
+  · 첫 화면 히어로 — 이름 또는 가게 이름: (여기에 입력)
+  · 업종·한 줄 소개: (여기에 입력)
+  · 서비스 소개 카드 3개
+  · 연락처(전화·이메일): (여기에 입력)
+  · 사업자 정보 푸터 — 상호 (여기에 입력) / 대표자 (여기에 입력) / 사업자등록번호 (여기에 입력) / 주소 (여기에 입력) / 통신판매업 신고번호 (여기에 입력, 없으면 생략). 개인이라면 푸터는 빼도 돼.
+- CSS는 HTML 안에 인라인으로 넣고, 링크와 이미지는 상대경로만 써 줘(절대경로 /style.css 는 404가 나).
+- 배포가 끝나면 공개 접속 URL(https://&lt;노드 주소&gt;/apps/home/)이 200 OK로 열리는지 확인해서 알려 줘.</pre>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top:16px">
+        <div class="n">TEMPLATE 02 — 나만의 API / 웹훅 서버</div>
+        <h3>② 나만의 API / 웹훅 서버</h3>
+        <p>다른 프로그램·서비스가 내 폰에 데이터를 보내거나 받아 갈 수 있는 작은 Node.js API 서버를 만듭니다. (/health, /api/hello, /api/echo)</p>
+        <div class="code">
+          <div class="bh"><span class="lbl">AI 프롬프트 · ② 나만의 API / 웹훅 서버</span><button type="button" data-copy="t2">복사</button></div>
+<pre id="t2">[내 에이전트 연결 링크 붙여넣기]
+(↑ 이 자리에 [기기] 탭에서 복사한 CellDC 연결 링크를 붙여넣으세요)
+
+위 링크의 CellDC 폰 서버에 아래 내용으로 앱을 만들어 배포해 줘.
+
+[작업 ②] 나만의 API / 웹훅 서버
+- 먼저 링크 주소에서 GET /llms.txt 를 읽어 연결·배포 규격을 확인해 줘.
+- 1회용 코드를 POST /api/pair 로 API 키로 바꿔서 연결해 줘.
+- Node.js 내장 모듈만으로(외부 패키지 설치 없이) 127.0.0.1의 process.env.PORT 로 듣는 HTTP API 서버를 만들어 POST /api/apps/deploy 규격으로 배포해 줘.
+  · 앱 id: api / runtime: node / entrypoint: index.js / port: 8090 / public: true / autostart: true
+- 엔드포인트:
+  · GET /health → ok: true 와 현재 시각을 JSON으로 돌려주기
+  · GET /api/hello → message 값으로 안녕하세요, CellDC API입니다 를 JSON으로 돌려주기
+  · POST /api/echo → 받은 JSON을 그대로 돌려주기 (웹훅 테스트용)
+  · 추가로 원하는 엔드포인트: (여기에 입력 — 없으면 위 3개만)
+- 배포가 끝나면 https://&lt;노드 주소&gt;/apps/api/health 가 200인지 확인하고, 접속 URL과 curl 호출 예시를 알려 줘.</pre>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top:16px">
+        <div class="n">TEMPLATE 03 — 실시간 웹 대시보드 / 모니터링 페이지</div>
+        <h3>③ 실시간 웹 대시보드 / 모니터링 페이지</h3>
+        <p>폰의 CPU·메모리·가동 시간을 2초마다 새로 그리는 대시보드를 만들어 공개합니다. 내가 보고 싶은 숫자도 함께 넣을 수 있어요.</p>
+        <div class="code">
+          <div class="bh"><span class="lbl">AI 프롬프트 · ③ 실시간 웹 대시보드 / 모니터링 페이지</span><button type="button" data-copy="t3">복사</button></div>
+<pre id="t3">[내 에이전트 연결 링크 붙여넣기]
+(↑ 이 자리에 [기기] 탭에서 복사한 CellDC 연결 링크를 붙여넣으세요)
+
+위 링크의 CellDC 폰 서버에 아래 내용으로 앱을 만들어 배포해 줘.
+
+[작업 ③] 실시간 웹 대시보드 / 모니터링 페이지
+- 먼저 링크 주소에서 GET /llms.txt 를 읽어 연결·배포 규격을 확인해 줘.
+- 1회용 코드를 POST /api/pair 로 API 키로 바꿔서 연결해 줘.
+- Node.js 내장 모듈만으로 화면 1장과 JSON API를 함께 서빙하는 서버를 만들어 POST /api/apps/deploy 규격으로 배포해 줘.
+  · 앱 id: dashboard / runtime: node / entrypoint: index.js / port: 8091 / public: true / autostart: true
+- GET /api/status → 이 폰(Node.js os 모듈)의 CPU 사용률, 메모리 사용량, 디스크 여유, 서버 가동 시간을 JSON으로 돌려주기
+- 모니터링 화면(/)은 2초마다 /api/status 를 불러 숫자 카드와 간단한 막대·꺾은선 그래프로 보여 줘. CSS와 JS는 HTML 안에 인라인으로 넣어.
+- 함께 보여 주고 싶은 항목: (여기에 입력 — 예: 방문자 수, 매출, 오늘 할 일. 없으면 위 항목만)
+- 배포가 끝나면 https://&lt;노드 주소&gt;/apps/dashboard/ 가 200 OK인지 확인해서 접속 URL을 알려 줘.</pre>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top:16px">
+        <div class="n">TEMPLATE 04 — 개인 GIT 서버 / 백업 노드</div>
+        <h3>④ 개인 Git 서버 / 백업 노드</h3>
+        <p>코드·파일을 내 폰에 개인 보관하는 백업 서버를 만듭니다. 앱의 내장 개인 Git 서버도 함께 켜져 있는지 확인해요.</p>
+        <div class="code">
+          <div class="bh"><span class="lbl">AI 프롬프트 · ④ 개인 Git 서버 / 백업 노드</span><button type="button" data-copy="t4">복사</button></div>
+<pre id="t4">[내 에이전트 연결 링크 붙여넣기]
+(↑ 이 자리에 [기기] 탭에서 복사한 CellDC 연결 링크를 붙여넣으세요)
+
+위 링크의 CellDC 폰 서버에 아래 내용으로 앱을 만들어 배포해 줘.
+
+[작업 ④] 개인 Git 서버 / 백업 노드
+- 먼저 링크 주소에서 GET /llms.txt 를 읽어 연결·배포 규격을 확인해 줘.
+- 1회용 코드를 POST /api/pair 로 API 키로 바꿔서 연결해 줘.
+- 내장 개인 Git 서버(celldc-git)가 실행 중인지 GET /api/apps 로 확인하고, 꺼져 있으면 POST /api/apps/celldc-git/start 로 켜 줘.
+- Node.js 내장 모듈만으로 파일을 폰에 보관하는 백업 서버를 만들어 POST /api/apps/deploy 규격으로 배포해 줘.
+  · 앱 id: backup / runtime: node / entrypoint: index.js / port: 8092 / public: true / autostart: true
+  · 저장 위치: 앱 폴더의 data/ (다시 배포해도 남아요)
+  · POST /api/files → 파일 이름과 내용(JSON)을 받아 data/ 에 저장
+  · GET /api/files → 보관 중인 파일 이름·크기·저장 시각 목록
+  · GET /api/files/파일이름 → 파일 내용 내려받기
+  · 화면(/)은 파일을 올리고 목록을 볼 수 있는 간단한 웹 페이지 (CSS와 JS는 HTML 안에 인라인)
+- 배포가 끝나면 https://&lt;노드 주소&gt;/apps/backup/ 이 200 OK인지 확인하고, 접속 URL과 사용법을 알려 줘.</pre>
+        </div>
+      </article>
   </div>
 </section>
 
@@ -296,6 +413,7 @@ footer .fine{width:100%;color:var(--mute);font-size:12.5px;line-height:21px;marg
           <li><strong>[기기] 탭 → [에이전트 연결 링크 만들기] → [링크 복사]</strong><br>버튼을 누르면 노드가 켜지고 <code>https://&lt;노드 주소&gt;/pair?code=XXXX-XXXX-XXXX-XXXX</code> 1회용 링크(10분)가 만들어집니다.</li>
           <li><strong>가장 쉬운 길 — AI 에이전트에게 맡기기.</strong> 링크를 AI 에이전트(피클·클로드 등)에 붙여넣고 이렇게 요청하세요.
             <div class="quote">이 링크로 내 CellDC 노드에 연결해서, <code>index.html</code>을 정적 앱 <code>home</code>으로(포트 8080 · public: true · autostart: true) 배포하고 실행해 줘. 주소 확인까지 해 줘.</div>
+            <p style="margin-top:8px;font-size:13.5px;line-height:22px;color:var(--mute)">v0.4.19부터는 앱 아래 <strong>[도움말] 탭</strong>의 <a href="#templates">작업 템플릿 4종</a>에서 완성된 프롬프트를 <strong>[AI 프롬프트 복사]</strong>로 복사해 붙여넣으면 됩니다.</p>
           </li>
           <li><strong>또는 직접 API로 배포</strong> — 앱에서 복사한 링크를 아래에 넣습니다. <code>jq</code>가 필요합니다.
             <div class="code">
