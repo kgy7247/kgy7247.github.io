@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>티랭크 (T Rank) 계정·데이터 삭제 요청</title>
+<style>
+body{font-family:-apple-system,'Segoe UI',sans-serif;max-width:680px;margin:40px auto;padding:0 20px;line-height:1.7;color:#222}
+h1{font-size:22px}
+h2{font-size:18px;margin-top:28px}
+li{margin:4px 0}
+a{color:#0b57d0;word-break:break-all}
+hr{margin:36px 0;border:0;border-top:1px solid #ddd}
+.small{color:#666;font-size:14px}
+ol,ul{padding-left:22px}
+</style>
+</head>
+<body>
+<h1>티랭크 (T Rank) 계정·데이터 삭제 요청</h1>
+<p class="small">앱: 티랭크 (T Rank) · 패키지: <code>top.celldc.teerank</code> · 시행일: 2026-12-31</p>
+
+<p>티랭크는 회원가입·비밀번호가 없는 <strong>익명 기기 계정</strong>을 씁니다. 랭킹 제출, 글·댓글 작성, 랩핑 올리기, 좋아요·신고를 할 때 기기마다 익명 계정이 하나 만들어지며, 아래 두 가지 방법으로 이 계정과 서버에 저장된 모든 데이터를 삭제할 수 있습니다.</p>
+
+<h2>1. 앱에서 바로 삭제 (권장)</h2>
+<ol>
+<li>티랭크 앱을 엽니다.</li>
+<li>아래쪽 <strong>설정</strong> 탭을 누릅니다.</li>
+<li><strong>커뮤니티·랭킹 계정</strong> 카드에서 <strong>“커뮤니티·랭킹 계정/데이터 삭제”</strong> 버튼을 누릅니다.</li>
+<li>확인하면 서버가 <code>DELETE /v1/me</code> 요청을 받아 즉시 삭제하고, 앱은 기기에 저장된 토큰도 지웁니다.</li>
+</ol>
+<p><strong>삭제되는 것:</strong> 익명 계정(닉네임·계정 ID), 내 전비 랭킹 기록, 내가 쓴 글, 내가 쓴 댓글(내 글에 달린 다른 사람의 댓글 포함), 내가 올린 랩핑과 이미지 파일, 내가 누른 좋아요, 내가 한 신고와 내 콘텐츠에 대한 신고. <strong>되돌릴 수 없습니다.</strong></p>
+
+<h2>2. 이메일로 삭제 요청</h2>
+<p>앱을 이미 삭제했거나 기기를 바꿔서 토큰이 없어 앱에서 지울 수 없다면, 아래 주소로 삭제를 요청해 주세요.</p>
+<ul>
+<li>받는 곳: <a href="mailto:kgy5612@gmail.com?subject=%ED%8B%B0%EB%9E%AD%ED%81%AC%20%EA%B3%84%EC%A0%95%20%EC%82%AD%EC%A0%9C%20%EC%9A%94%EC%B2%AD">kgy5612@gmail.com</a> (제목: “티랭크 계정 삭제 요청”)</li>
+<li>적어 주실 것: <strong>닉네임, 글·랭킹·랩핑을 올린 대략적인 시기, 내용 요약(예: 제목 일부)</strong></li>
+</ul>
+<p>익명 계정이라 별도의 본인 인증 수단이 없으므로, 보내 주신 내용을 서버 기록과 대조해 같은 계정임을 확인한 뒤 <strong>확인되는 대로 지체 없이, 늦어도 7일 이내에</strong> 해당 익명 계정과 그 계정의 모든 데이터(위 “삭제되는 것”과 같음)를 삭제하고 결과를 회신해 드립니다.</p>
+
+<h2>3. 기기에 있는 자료</h2>
+<p>VIN, BLE 키, 차량 스냅샷, Tesla 토큰, 프로필, 설정 등 기기 안의 자료는 Android <strong>설정 &gt; 앱 &gt; 티랭크 &gt; 저장공간 &gt; 데이터 삭제</strong> 또는 앱 삭제로 모두 지워집니다(Android Keystore 키 포함). 이 자료는 개발자가 보관하지 않습니다.</p>
+
+<h2>4. 보관 기간</h2>
+<p>서버의 익명 계정 데이터는 삭제 요청 전까지 보관하며, 삭제 후에는 위 항목이 모두 지워지고 별도 사본을 보관하지 않습니다. 자세한 내용은 <a href="https://kgy7247.github.io/teerank-privacy.html">개인정보처리방침</a>을 참고해 주세요.</p>
+
+<hr>
+
+<h1 lang="en">T Rank — Account and Data Deletion Request</h1>
+<p class="small" lang="en">App: T Rank · Package: <code>top.celldc.teerank</code> · Effective date: 2026-12-31</p>
+<div lang="en">
+<p>T Rank uses an <strong>anonymous device account</strong> — there is no sign-up or password. One anonymous account is created per device when you submit a ranking entry, write a post or comment, upload a wrap, like, or report. You can delete that account and all data stored on the server in either of two ways.</p>
+
+<h2>1. Delete in the app (recommended)</h2>
+<ol>
+<li>Open T Rank.</li>
+<li>Tap the <strong>Settings</strong> tab at the bottom.</li>
+<li>In the <strong>Community / ranking account</strong> card, tap <strong>“커뮤니티·랭킹 계정/데이터 삭제” (Delete community/ranking account and data)</strong>.</li>
+<li>After you confirm, the server handles <code>DELETE /v1/me</code> and deletes the data immediately; the app also removes the token stored on the device.</li>
+</ol>
+<p><strong>What is deleted:</strong> your anonymous account (nickname, account ID), your efficiency ranking entries, your posts, your comments (including other people's comments on your posts), your wraps and their image files, your likes, and reports you filed or that target your content. <strong>This cannot be undone.</strong></p>
+
+<h2>2. Request deletion by email</h2>
+<p>If you already uninstalled the app or changed phones and no longer have the token, email us:</p>
+<ul>
+<li>To: <a href="mailto:kgy5612@gmail.com?subject=T%20Rank%20account%20deletion%20request">kgy5612@gmail.com</a> (subject: “T Rank account deletion request”)</li>
+<li>Include: your <strong>nickname, approximate time of posting/submitting, and a short description of the content (e.g., part of a title)</strong>.</li>
+</ul>
+<p>Because the account is anonymous there is no separate sign-in, so we match what you send against server records. Once verified, we delete that anonymous account and all of its data (the same list as above) without delay and within 7 days at the latest, and reply to confirm.</p>
+
+<h2>3. Data on your device</h2>
+<p>On-device data — VIN, BLE keys, vehicle snapshots, Tesla tokens, profile, settings — is removed by Android <strong>Settings &gt; Apps &gt; T Rank &gt; Storage &gt; Clear data</strong> or by uninstalling the app (Android Keystore keys included). The developer holds no copy of it.</p>
+
+<h2>4. Retention</h2>
+<p>Server data for the anonymous account is kept until you request deletion. After deletion, all of the items above are erased and no separate copy is retained. See the <a href="https://kgy7247.github.io/teerank-privacy.html">Privacy Policy</a> for details.</p>
+</div>
+</body>
+</html>
