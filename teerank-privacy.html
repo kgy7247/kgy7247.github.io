@@ -1,0 +1,261 @@
+<!doctype html>
+<!-- 최종본 (2026-12-31) — kgy7247.github.io/teerank-privacy.html 로 게시.
+     기준 소스: kgy7247/tee-rank v0.1.29 (versionCode 31) + teerank-api (Cloudflare Workers + D1 + KV) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>티랭크 (T Rank) 개인정보처리방침</title>
+<style>
+body{font-family:-apple-system,'Segoe UI',sans-serif;max-width:680px;margin:40px auto;padding:0 20px;line-height:1.7;color:#222}
+h1{font-size:22px}
+h2{font-size:18px;margin-top:28px}
+h3{font-size:16px;margin-top:20px}
+li{margin:4px 0}
+a{color:#0b57d0;word-break:break-all}
+hr{margin:36px 0;border:0;border-top:1px solid #ddd}
+.small{color:#666;font-size:14px}
+.en{color:#333}
+code{background:#f3f3f3;padding:1px 4px;border-radius:4px;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+th,td{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f7f7f7}
+</style>
+</head>
+<body>
+<h1>티랭크 (T Rank) 개인정보처리방침</h1>
+<p class="small">시행일: 2026-12-31 · 적용 버전: 티랭크 v0.1.29 (versionCode 31) 이상</p>
+
+<p><strong>티랭크(이하 "앱")는 회원가입이 없고, 이름·이메일·전화번호를 받지 않습니다.</strong> 차량에서 읽은 주행·충전 기록은 기기 안에만 저장되며 개발자에게 보내지 않습니다. 다만 <strong>랭킹·커뮤니티·랩핑 갤러리</strong> 기능은 개발자가 운영하는 중앙 서버(<code>teerank-api.celldc.top</code>)를 이용하므로, 이 기능에 참여할 때 아래 3~4항의 정보가 서버에 저장됩니다. 그 밖에 아래에 적은 제3자 서비스(Tesla, Cloudflare, Google AdMob 등)와의 통신이 있습니다.</p>
+
+<h2>1. 운영자 및 문의</h2>
+<ul>
+<li>앱 이름: 티랭크 (T Rank)</li>
+<li>패키지 이름: <code>top.celldc.teerank</code></li>
+<li>문의·삭제 요청: <a href="mailto:kgy5612@gmail.com">kgy5612@gmail.com</a></li>
+</ul>
+
+<h2>2. 개발자가 수집하지 않는 정보</h2>
+<ul>
+<li>이름, 이메일, 전화번호, 연락처, 주소, 결제 정보 등 <strong>실명·연락처 정보를 받지 않습니다.</strong> 회원가입·소셜 로그인·유료 결제가 없습니다.</li>
+<li><strong>정확한 위치(GPS 좌표)는 읽지·저장하지·전송하지 않습니다.</strong> Android의 위치 권한(<code>ACCESS_FINE_LOCATION</code>)은 Android 12 이상에서 Bluetooth LE 스캔 시 차량의 비콘 형태 광고가 필터링되지 않게 하기 위한 것입니다.</li>
+<li>주소록·사진첩·캘린더·문자·통화 기록·건강 정보에는 접근하지 않습니다. 랩핑 기능에서 이용자가 고른 이미지 파일은 이용자가 직접 선택할 때만 읽습니다.</li>
+<li>광고 ID를 앱이 직접 읽지는 않습니다. 앱에 포함된 Google Mobile Ads SDK는 현재 광고가 꺼져 있어 초기화되지 않습니다(7항 참고).</li>
+</ul>
+
+<h2>3. 익명 기기 계정 (중앙 서버)</h2>
+<p>앱은 랭킹 제출, 글·댓글 작성, 랩핑 올리기, 좋아요·신고, 닉네임 저장처럼 <strong>서버에 무언가를 쓰는 동작을 처음 할 때</strong> 중앙 서버에 <strong>익명 기기 계정</strong>을 자동으로 하나 만듭니다(<code>POST /v1/auth/anon</code>). 로그인 화면이나 비밀번호는 없습니다.</p>
+<ul>
+<li>서버가 만드는 것: 임의의 계정 ID, 무작위 인증 토큰, 기본 닉네임(예: <code>드라이버1234</code>), 가입 시각. 닉네임은 설정에서 바꿀 수 있고(1~20자), 차종(선택)은 랭킹 제출 시 고정 저장됩니다.</li>
+<li><strong>토큰 저장 방식</strong>: 토큰은 앱이 발급받을 때 한 번만 보이고, 기기에서는 <strong>Android Keystore의 AES-GCM 키로 암호화해 저장</strong>합니다. 서버에는 토큰 평문을 저장하지 않고 <strong>SHA-256 해시값만</strong> 저장합니다.</li>
+<li>익명 계정은 Tesla 계정과 별개이며, 기기에 묶여 있습니다. 앱을 삭제하거나 기기를 바꾸거나 백업 코드로 복원해도 <strong>익명 계정의 토큰은 이전되지 않으므로</strong> 기존 글·랩핑의 소유권을 되찾거나 앱에서 지우기 어렵습니다(9항의 이메일 요청 참고).</li>
+</ul>
+
+<h2>4. 중앙 서버에 저장되는 정보 (이용자가 직접 올린 경우에만)</h2>
+<table>
+<tr><th>항목</th><th>내용</th><th>공개 범위</th></tr>
+<tr>
+<td><strong>전비 랭킹 제출</strong></td>
+<td>익명 계정(닉네임·계정 ID), 차종, 기간(주간·월간·전체), 주행거리(km), 소모량(kWh), 전비(km/kWh, 추정), 평균 기온(°C, 선택), 프로필에 저장된 지역(기본값 '경기', 선택), 제출 시각, 전비 유형(<code>estimated</code>)</td>
+<td>랭킹 화면에 닉네임·차종·전비·평균 기온·주행거리 공개</td>
+</tr>
+<tr>
+<td><strong>커뮤니티 글</strong></td>
+<td>익명 계정(닉네임·계정 ID), 분류, 제목, 내용, 차종(선택), 작성 시각</td>
+<td>게시판에 닉네임과 함께 공개</td>
+</tr>
+<tr>
+<td><strong>댓글</strong></td>
+<td>익명 계정(닉네임·계정 ID), 댓글 내용, 작성 시각</td>
+<td>글 상세에 닉네임과 함께 공개</td>
+</tr>
+<tr>
+<td><strong>랩핑 갤러리</strong></td>
+<td>익명 계정(닉네임·계정 ID), 제목, 차종, 파일명, <strong>이용자가 만든 랩핑 PNG 이미지</strong>, 파일 크기·해상도, 좋아요·다운로드 수, 업로드 시각</td>
+<td>갤러리에 닉네임·이미지와 함께 공개</td>
+</tr>
+<tr>
+<td><strong>좋아요·신고</strong></td>
+<td>익명 계정 ID, 좋아요/신고한 대상(글·댓글·랭핑 ID), 신고 사유(이용자가 입력한 1~300자), 시각</td>
+<td>비공개(신고가 3건 모이면 해당 글·댓글·랩핑이 자동 숨김 처리)</td>
+</tr>
+</table>
+<ul>
+<li><strong>서버로 보내지 않는 것</strong>: 차량 스냅샷 원본, 개별 트립, VIN(또는 VIN 해시), 배터리 잔량, Tesla 토큰·Client ID/Secret, BLE 키, 백업 코드. 랭킹 제출은 네이티브 코드가 선택 기간의 유효 트립으로 <strong>합계를 다시 계산해서</strong> 위 표의 값만 보냅니다. 다른 이용자의 닉네임·글·랭핑을 조회할 때는 계정 정보 없이 공개 목록만 받습니다.</li>
+<li>닉네임, 글·댓글 내용, 랩핑 이미지에 이름·연락처·차량 번호 같은 개인정보를 적지 마세요. 이런 내용은 다른 이용자에게 공개되고, 삭제 전까지 남습니다.</li>
+<li>이용자가 올린 글·댓글·랩핑은 앱에서 언제든 직접 삭제할 수 있습니다(글·댓글·랩핑 각각 삭제 버튼). 삭제하면 서버에서 즉시 지워집니다(랩핑은 이미지 파일 포함).</li>
+</ul>
+
+<h2>5. Tesla Fleet API 연동 (이용자가 선택할 때만)</h2>
+<ul>
+<li>이용자가 Tesla 개발자 앱의 <strong>Client ID·Client Secret</strong>을 직접 입력하고 Tesla 계정 연결을 누르면, 앱은 시스템 브라우저에서 Tesla 로그인(Tesla OAuth)을 진행합니다. 인증 결과(코드)는 기기 안의 로컬 주소(<code>http://localhost:3000/auth/callback</code>)로만 앱이 받습니다.</li>
+<li>앱은 Tesla 인증 서버(<code>auth.tesla.com</code>, <code>fleet-auth.prd.vn.cloud.tesla.com</code>)와 Fleet API(<code>fleet-api.prd.na.vn.cloud.tesla.com</code>)에 <strong>기기에서 직접</strong> 요청합니다. 요청 범위(scope)는 <code>openid offline_access vehicle_device_data vehicle_cmds</code>입니다.</li>
+<li>요청하는 내용: 차량 목록, 차량 데이터(충전·주행·차량·공조 상태 및 차량 설정), 차를 깨우는 <code>wake_up</code> 명령(이용자가 깨우기 버튼을 누르거나 '자는 차 깨워서 최신화'를 켰을 때).</li>
+<li>Tesla가 돌려준 데이터 중 앱이 꺼내 기기에 저장하는 항목은 <strong>수집 시각, 출처(클라우드/BLE), 충전 여부, 주행거리(km), 배터리 잔량(%), 외기 온도(°C), 누적 충전량(kWh, 있을 때), 차종·트림(있을 때), VIN의 SHA-256 해시 앞 16자리, 차량 식별 키</strong>뿐입니다. Fleet API 응답에 포함될 수 있는 <strong>위치 좌표(위도·경도)는 읽지 않으며 저장·전송하지 않습니다.</strong> 이 기록들은 기기 안에만 있고 중앙 서버(<code>teerank-api.celldc.top</code>)로 보내지 않습니다.</li>
+<li>이용자가 '파트너 계정 등록'을 실행하면, 앱은 기기에서 만든 EC 공개키(PEM)를 이용자의 도메인(<code>/.well-known/appspecific/com.tesla.3p.public-key.pem</code>)에 올리고 그 도메인 이름으로 Tesla에 파트너 등록을 요청합니다. 공개키와 도메인은 비밀이 아닙니다.</li>
+<li>Tesla 서버로 전송되는 정보에는 Tesla의 개인정보 처리방침이 함께 적용됩니다: <a href="https://www.tesla.com/legal/privacy">https://www.tesla.com/legal/privacy</a></li>
+</ul>
+
+<h2>6. 차량 BLE 직접 연결 (이용자가 선택할 때만)</h2>
+<ul>
+<li>앱은 Tesla의 <code>vehicle-command</code> 규격으로 기기와 차량을 Bluetooth LE로 직접 연결합니다. 이 경로에서는 Tesla 클라우드나 다른 서버를 거치지 않으며, 데이터가 기기 밖으로 전송되지 않습니다.</li>
+<li>이용자가 VIN을 입력하고 키 등록을 하면, 앱은 기기에서 P-256 키쌍을 만들어 공개키를 차량에 등록합니다. 역할은 읽기 전용(Vehicle Monitor) 또는 드라이버이며, 오너 역할은 제공하지 않습니다.</li>
+<li>BLE로 읽는 항목은 배터리 잔량(%), 주행거리(km), 충전 여부, 누적 충전량(kWh), 외기 온도(°C)입니다. 읽은 값은 5항과 같은 형식의 스냅샷으로 기기에만 저장됩니다.</li>
+<li>VIN 원본은 기기 안의 앱 전용 저장소에 저장되며, 기기 밖으로 전송되지 않습니다(스냅샷의 차량 식별에는 VIN 해시 앞 16자리만 사용).</li>
+</ul>
+
+<h2>7. 기기 안에 저장되는 정보</h2>
+<p>모든 자료는 앱 전용 저장 영역(SharedPreferences <code>tee-rank</code> 및 WebView 로컬 저장소)에만 저장됩니다. 앱을 삭제하거나 앱 데이터를 지우면 함께 삭제됩니다.</p>
+<ul>
+<li><strong>Android Keystore(AES-GCM)로 암호화해 저장</strong>: 익명 기기 계정 토큰, Tesla Client ID·Client Secret, Tesla OAuth 액세스·리프레시 토큰, BLE 개인키, Tesla 파트너 등록용 개인키. (개발 채널 빌드에서만: 이용자가 직접 입력한 GitHub 읽기 전용 토큰 — Play 스토어 빌드에서는 자체 업데이트 기능이 꺼져 있고 이 토큰 입력칸이 표시되지 않습니다.)</li>
+<li><strong>앱 전용 저장소에 저장</strong>: 익명 계정의 사용자 ID·닉네임, VIN, BLE 공개키, 키 등록 여부·역할, Tesla 파트너 도메인·공개키, 차량 ID, 차량 스냅샷(최근 3,000개), 프로필(닉네임·모델·지역 — 기본값 '나'·'Model Y'·'경기'), 설정값(깨우기 켜기 등).</li>
+<li><strong>WebView 로컬 저장소</strong>: 화면 언어·정렬 설정, 데모 모드 표시, 기기 안에 남아 있는 이전 버전 게시판 자료(있을 때). 랭킹·커뮤니티·랩핑 화면의 내용은 중앙 서버에서 불러옵니다.</li>
+</ul>
+
+<h2>8. 백업·공유 기능</h2>
+<ul>
+<li><strong>백업 코드</strong>: 이용자가 암호구(8자 이상)를 정해 내보내면, 앱은 VIN·BLE 키쌍·스냅샷·프로필·차량 ID·설정을 PBKDF2-HMAC-SHA256(120,000회)과 AES-GCM으로 암호화한 코드를 만듭니다. 이 코드에는 Tesla 토큰·Client Secret과 익명 기기 계정 토큰이 포함되지 않습니다. 코드는 이용자가 직접 보관·전달하며 개발자는 받지 않습니다.</li>
+<li><strong>전비 카드 공유/저장</strong>: 이용자가 공유나 저장을 누를 때만 기기에서 PNG 이미지를 만들어(전비·거리·평균 기온·배지·날짜 포함) 시스템 공유 화면으로 이용자가 고른 앱에 넘기거나 <code>Download/TeeRank</code> 폴더에 저장합니다. 자동으로 올리지 않습니다.</li>
+</ul>
+
+<h2>9. 제3자 서비스 및 처리 위탁·국외 이전</h2>
+<h3>9-1. 중앙 서버 호스팅 — Cloudflare, Inc.</h3>
+<ul>
+<li>랭킹·커뮤니티·랩핑 서버(<code>teerank-api.celldc.top</code>)는 <strong>Cloudflare, Inc.(미국)</strong>의 Workers·D1(데이터베이스)·Workers KV(랩핑 이미지 저장소)에서 운영됩니다. 4항의 정보가 Cloudflare가 운영하는 데이터센터에 저장·처리되며, 국외 데이터센터에 저장될 수 있습니다.</li>
+<li>이전 목적: 서비스 제공·운영. 이전 항목: 4항의 정보. 보유 기간: 9항의 삭제 시까지.</li>
+<li>서버와의 통신은 HTTPS(TLS)로 암호화됩니다. 서버 오류 로그에는 오류 메시지만 남기고 토큰·본문 같은 민감 값은 남기지 않습니다. Cloudflare의 개인정보 처리: <a href="https://www.cloudflare.com/privacypolicy/">https://www.cloudflare.com/privacypolicy/</a></li>
+</ul>
+<h3>9-2. Google AdMob (Google Mobile Ads SDK)</h3>
+<ul>
+<li>앱에는 광고 SDK(<code>com.google.android.gms:play-services-ads</code>)가 포함되어 있습니다. <strong>현재 버전은 광고 표시가 꺼져 있어(ADS_ENABLED = false) 배너를 만들지 않고 SDK를 초기화하지 않습니다.</strong> 다만 이후 업데이트에서 광고가 켜지면 아래 정보가 Google에 자동으로 수집·공유될 수 있으므로, 켜기 전후 모두 이 방침이 적용됩니다.</li>
+<li>수집·공유될 수 있는 정보: IP 주소(기기의 대략적 위치 추정에 사용될 수 있음), 앱 상호작용 정보(앱 실행·탭·동영상 조회 등), 진단 정보(비정상 종료 로그·앱 실행 시간·멈춤 비율·에너지 사용량 등), 기기·계정 식별자(Android 광고 ID, 앱 세트 ID 등).</li>
+<li>이용 목적: 광고·마케팅, 분석, 사기 방지·보안·규정 준수. 전송 구간은 TLS로 암호화됩니다. 게시자 ID: <code>pub-7205132235653329</code>.</li>
+<li>자세한 내용: <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a> · <a href="https://policies.google.com/technologies/partner-sites">Google이 파트너 사이트의 정보를 사용하는 방식</a>. Android 광고 ID는 기기 설정에서 재설정하거나 삭제할 수 있습니다.</li>
+</ul>
+<h3>9-3. 그 밖의 외부 통신</h3>
+<ul>
+<li><strong>Tesla</strong>: 5항의 OAuth·Fleet API 요청은 기기에서 Tesla 서버로 직접 전송됩니다.</li>
+<li><strong>GitHub(<code>raw.githubusercontent.com</code>)</strong>: 랩핑 기능의 공식 템플릿 이미지(<code>teslamotors/custom-wraps</code>)를 내려받을 때만 접속하며, 개인정보를 보내지 않습니다.</li>
+<li>앱은 그 외의 광고·분석·추적 SDK를 포함하지 않습니다.</li>
+</ul>
+
+<h2>10. 앱 권한과 사용 목적</h2>
+<ul>
+<li><code>INTERNET</code>: 중앙 서버(랭킹·커뮤니티·랩핑), Tesla API 연동, 광고 표시(켜는 경우), 랩핑 템플릿 이미지 다운로드.</li>
+<li><code>BLUETOOTH_SCAN</code>, <code>BLUETOOTH_CONNECT</code>(Android 12+), <code>BLUETOOTH</code>, <code>BLUETOOTH_ADMIN</code>(Android 11 이하): 차량과 BLE 연결·키 등록·상태 읽기.</li>
+<li><code>ACCESS_FINE_LOCATION</code>: Android 12+에서 BLE 스캔 시 차량 광고(비콘 형식)가 걸러지지 않게 하기 위한 것. 위치 좌표는 읽지 않고 저장·전송하지 않습니다.</li>
+<li>이용자가 고른 랩핑 이미지는 기기 안에서 미리보기로 쓰이고, 이용자가 '갤러리에 올리기'를 누를 때만 해당 PNG가 서버에 올라갑니다.</li>
+<li><strong>개발 채널 전용 기능</strong>: 앱 자체 업데이트(개발 빌드에서 새 APK 내려받아 설치)에 쓰는 <code>REQUEST_INSTALL_PACKAGES</code> 권한은 <strong>Play 스토어 배포 버전에는 포함되지 않습니다.</strong></li>
+</ul>
+
+<h2>11. 보유 기간 및 삭제 방법</h2>
+<ul>
+<li><strong>기기 데이터</strong>: 이용자의 기기에만 보관되며, 개발자가 보관하는 사본은 없습니다. Android <strong>설정 &gt; 앱 &gt; 티랭크 &gt; 저장공간 &gt; 데이터 삭제</strong>(또는 앱 삭제)로 앱 전용 저장소, WebView 저장소, Android Keystore 키가 모두 삭제됩니다. 기록을 남기려면 삭제 전에 백업 코드를 내보내세요.</li>
+<li><strong>서버 데이터(익명 계정)</strong>: 이용자가 삭제할 때까지 보관합니다. 앱의 <strong>설정 탭 &gt; '커뮤니티·랭킹 계정/데이터 삭제'</strong> 버튼을 누르면 앱이 <code>DELETE /v1/me</code>를 호출하고, 서버는 <strong>내 익명 계정, 내 랭킹 기록, 내 글, 내 댓글(내 글에 달린 다른 사람의 댓글 포함), 내 랩핑과 이미지 파일, 내 좋아요, 내가 한 신고와 내 콘텐츠에 대한 신고</strong>를 한 번에 즉시 삭제합니다. 서버가 삭제 완료를 확인해 준 뒤 기기의 토큰을 지웁니다. 되돌릴 수 없습니다.</li>
+<li><strong>이메일 요청</strong>: 앱을 이미 삭제했거나 기기를 바꿔 토큰이 없어 앱에서 지울 수 없는 경우, <a href="mailto:kgy5612@gmail.com">kgy5612@gmail.com</a>으로 <strong>닉네임, 작성·제출 시기, 내용 요약</strong>을 보내 주시면 확인 후 해당 익명 계정과 데이터를 삭제해 드립니다. (익명 계정이라 본인 확인은 제공해 주신 내용과 서버 기록 대조로 합니다.)</li>
+<li>Tesla 계정 연결은 Tesla 계정의 제3자 앱 권한 설정에서 언제든 취소할 수 있습니다.</li>
+</ul>
+
+<h2>12. 아동 및 변경 고지</h2>
+<ul>
+<li>이 앱은 만 14세 미만 아동을 대상으로 하지 않습니다.</li>
+<li>방침이 바뀌면 이 페이지에 변경 내용과 시행일을 게시합니다.</li>
+</ul>
+
+<p class="small">Tesla, Model Y 등 관련 상표는 Tesla, Inc.의 자산이며, 이 앱은 Tesla와 제휴하거나 Tesla의 후원·승인을 받은 앱이 아닙니다.</p>
+
+<hr>
+
+<div class="en" lang="en">
+<h1>T Rank Privacy Policy</h1>
+<p class="small">Effective date: 2026-12-31 · Applies to T Rank v0.1.29 (versionCode 31) and later</p>
+<p><strong>T Rank ("the app") has no sign-up and does not ask for your name, email, or phone number.</strong> Driving and charging records read from your vehicle stay on your device and are not sent to the developer. However, the <strong>ranking, community, and wrap gallery</strong> features use the developer's central server (<code>teerank-api.celldc.top</code>), so when you take part in those features the information in sections 3–4 is stored on the server. The app also communicates with the third parties listed below (Tesla, Cloudflare, Google AdMob, and GitHub for a template image).</p>
+
+<h2>1. Operator and Contact</h2>
+<p>App: T Rank · Package: <code>top.celldc.teerank</code> · Contact / deletion requests: <a href="mailto:kgy5612@gmail.com">kgy5612@gmail.com</a></p>
+
+<h2>2. Information the Developer Does Not Collect</h2>
+<p>The developer does not collect your name, email address, phone number, contacts, postal address, or payment details. There is no sign-up, social login, or paid purchase. <strong>The app never reads, stores, or transmits GPS coordinates.</strong> The Android location permission exists only because Android 12+ filters Bluetooth LE beacon-style advertisements for apps without it. The app does not access your contacts, photo library (beyond an image you explicitly pick for a wrap), calendar, messages, call logs, or health data. The app does not read the advertising ID itself; the bundled Google Mobile Ads SDK is not initialized while ads are switched off (see section 9-2).</p>
+
+<h2>3. Anonymous Device Account (Central Server)</h2>
+<p>The first time you do something that writes to the server — submitting a ranking entry, writing a post or comment, uploading a wrap, liking or reporting, or saving a nickname — the app automatically creates one <strong>anonymous device account</strong> on the central server (<code>POST /v1/auth/anon</code>). There is no login screen and no password.</p>
+<ul>
+<li>What the server creates: a random account ID, a random bearer token, a default nickname (e.g. <code>드라이버1234</code>), and a creation time. You can change the nickname in Settings (1–20 characters); your car model (optional) is pinned when you first submit a ranking entry.</li>
+<li><strong>How the token is stored:</strong> the token is shown once when issued and is stored on the device <strong>encrypted with an Android Keystore AES-GCM key</strong>. The server never stores the plaintext token — only its <strong>SHA-256 hash</strong>.</li>
+<li>The anonymous account is separate from your Tesla account and tied to this device. If you uninstall the app, change phones, or restore from a backup code, the <strong>anonymous token is not carried over</strong>, so the ownership of your existing posts and wraps is difficult to recover or delete in the app (see the email request in section 11).</li>
+</ul>
+
+<h2>4. Information Stored on the Central Server (only when you submit it)</h2>
+<table>
+<tr><th>Item</th><th>Contents</th><th>Visibility</th></tr>
+<tr><td><strong>Efficiency ranking entry</strong></td><td>Anonymous account (nickname, account ID), car model, period (weekly/monthly/all), distance (km), energy used (kWh), efficiency (km/kWh, estimated), average temperature (°C, optional), the region saved in your profile (default '경기', optional), submission time, efficiency type (<code>estimated</code>)</td><td>Public on the ranking screen with nickname, model, efficiency, average temperature, distance</td></tr>
+<tr><td><strong>Community post</strong></td><td>Anonymous account (nickname, account ID), category, title, body, car model (optional), creation time</td><td>Public on the board with your nickname</td></tr>
+<tr><td><strong>Comment</strong></td><td>Anonymous account (nickname, account ID), comment text, creation time</td><td>Public on the post with your nickname</td></tr>
+<tr><td><strong>Wrap gallery</strong></td><td>Anonymous account (nickname, account ID), title, car model, file name, the <strong>wrap PNG image you created</strong>, file size and dimensions, like and download counts, upload time</td><td>Public in the gallery with your nickname and image</td></tr>
+<tr><td><strong>Likes and reports</strong></td><td>Anonymous account ID, the post/comment/wrap ID liked or reported, the report reason you type (1–300 characters), time</td><td>Private (a post, comment, or wrap is hidden automatically after 3 reports)</td></tr>
+</table>
+<ul>
+<li><strong>Not sent to the server:</strong> raw vehicle snapshots, individual trips, the VIN (or its hash), battery SOC, Tesla tokens and Client ID/Secret, BLE keys, and backup codes. For a ranking entry the native code recalculates the totals from valid trips in the selected period and sends only the values in the table above. Reading other people's public ranking, posts, and wraps requires no account information.</li>
+<li>Please do not put your name, contact details, or license plate in your nickname, posts, comments, or wrap images. They are visible to other users and remain until deleted.</li>
+<li>You can delete your posts, comments, and wraps at any time in the app (each has a delete button). They are removed from the server immediately, including the wrap image file.</li>
+</ul>
+
+<h2>5. Tesla Fleet API (optional)</h2>
+<ul>
+<li>If you enter your Tesla developer Client ID/Secret and connect your Tesla account, sign-in happens in your system browser (Tesla OAuth) and the authorization code returns only to the app's on-device loopback address (<code>http://localhost:3000/auth/callback</code>).</li>
+<li>The app calls Tesla's auth and Fleet API servers directly from your device with scopes <code>openid offline_access vehicle_device_data vehicle_cmds</code>. It requests the vehicle list, vehicle data (charge, drive, vehicle, climate state and vehicle config), and the <code>wake_up</code> command when you press the wake button or enable wake-on-sync.</li>
+<li>From Tesla's response the app stores only: timestamp, source (cloud/BLE), charging flag, odometer (km), battery SOC (%), outside temperature (°C), charge energy added (kWh, if present), model/trim (if present), the first 16 hex characters of a SHA-256 hash of the VIN, and a vehicle key. <strong>Location coordinates are never read, stored, or transmitted.</strong> These records stay on your device and are not sent to the central server (<code>teerank-api.celldc.top</code>).</li>
+<li>If you run partner registration, the app generates an EC key pair on the device, asks you to host the public key (PEM) at <code>/.well-known/appspecific/com.tesla.3p.public-key.pem</code> on your domain, and registers that domain with Tesla. Public keys and domains are not secret.</li>
+<li>Tesla's own privacy notice also applies: <a href="https://www.tesla.com/legal/privacy">https://www.tesla.com/legal/privacy</a></li>
+</ul>
+
+<h2>6. Direct BLE Connection to the Vehicle (optional)</h2>
+<p>Using Tesla's <code>vehicle-command</code> protocol over Bluetooth LE, the phone talks directly to the car with no cloud or other server in between. The app generates a P-256 key pair on the device and enrolls the public key in the vehicle (read-only Vehicle Monitor or Driver role; Owner is not offered). Over BLE it reads battery SOC (%), odometer (km), charging flag, charge energy added (kWh), and outside temperature (°C). The VIN is kept in app-private storage on the device and is not sent off the device; snapshots use only the first 16 hex characters of its SHA-256 hash.</p>
+
+<h2>7. Data Stored on the Device</h2>
+<ul>
+<li><strong>Encrypted with Android Keystore (AES-GCM):</strong> the anonymous device account token, Tesla Client ID/Secret, OAuth access and refresh tokens, BLE private key, Tesla partner private key; (development-channel builds only) a GitHub read-only token you enter — the in-app self-update feature is disabled and this field is hidden in the Play Store build.</li>
+<li><strong>App-private storage:</strong> anonymous account user ID and nickname, VIN, BLE public key, pairing flags and role, partner domain/public key, vehicle ID, snapshots (up to the most recent 3,000), profile (nickname/model/region defaults), settings.</li>
+<li><strong>WebView local storage:</strong> language and sort preferences, the demo-mode flag, and any board data left over from an older app version on this device. Ranking, community, and wrap screens load from the central server.</li>
+</ul>
+
+<h2>8. Backup and Sharing</h2>
+<p><strong>Backup code:</strong> when you choose a passphrase (8+ characters) and export, the app encrypts VIN, BLE keys, snapshots, profile, vehicle ID, and settings with PBKDF2-HMAC-SHA256 (120,000 iterations) and AES-GCM. The code does not include Tesla tokens, Client Secret, or the anonymous device account token. You keep or share the code yourself; the developer never receives it.<br>
+<strong>Efficiency card:</strong> only when you tap share/save, the app renders a PNG on the device (efficiency, distance, average temperature, badges, date) and hands it to the app you pick in the system share sheet or saves it under <code>Download/TeeRank</code>. Nothing is uploaded automatically.</p>
+
+<h2>9. Third-Party Services, Processors, and International Transfer</h2>
+<h3>9-1. Central server hosting — Cloudflare, Inc.</h3>
+<ul>
+<li>The ranking, community, and wrap server (<code>teerank-api.celldc.top</code>) runs on <strong>Cloudflare, Inc. (USA)</strong> Workers, D1 (database), and Workers KV (wrap image storage). The information in section 4 is stored and processed in Cloudflare-operated data centers, which may include locations outside Korea.</li>
+<li>Purpose of transfer: service operation. Data transferred: the information in section 4. Retention: until deletion under section 11.</li>
+<li>All traffic to the server is encrypted with HTTPS (TLS). Server error logs contain only error messages, never tokens or request bodies. Cloudflare privacy policy: <a href="https://www.cloudflare.com/privacypolicy/">https://www.cloudflare.com/privacypolicy/</a></li>
+</ul>
+<h3>9-2. Google AdMob (Google Mobile Ads SDK)</h3>
+<ul>
+<li>The SDK (<code>com.google.android.gms:play-services-ads</code>) is bundled in the app. <strong>In the current version ads are switched off (ADS_ENABLED = false): no banner is created and the SDK is not initialized.</strong> If ads are enabled in a future update, Google may automatically collect and share: IP address (may be used to estimate general location), app interactions (app launches, taps, video views), diagnostics (crash logs, launch time, hang rate, energy usage), and device or account identifiers (Android advertising ID, app set ID). Purposes: advertising/marketing, analytics, and fraud prevention/security/compliance. Data is encrypted in transit (TLS). Publisher ID: <code>pub-7205132235653329</code>. See <a href="https://policies.google.com/privacy">Google Privacy Policy</a> and <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites or apps that use our services</a>. You can reset or delete your advertising ID in Android settings.</li>
+</ul>
+<h3>9-3. Other external communication</h3>
+<ul>
+<li><strong>Tesla</strong>: OAuth and Fleet API requests go directly from your device to Tesla servers (section 5).</li>
+<li><strong>GitHub (<code>raw.githubusercontent.com</code>)</strong>: contacted only to download official wrap template images (<code>teslamotors/custom-wraps</code>); no personal data is sent.</li>
+<li>No other ad, analytics, or tracking SDK is included.</li>
+</ul>
+
+<h2>10. Permissions and Purposes</h2>
+<p><code>INTERNET</code> — central server (ranking, community, wraps), Tesla API, ads (if enabled), template image download. <code>BLUETOOTH_SCAN</code>, <code>BLUETOOTH_CONNECT</code> (Android 12+) and <code>BLUETOOTH</code>, <code>BLUETOOTH_ADMIN</code> (Android 11 and below) — BLE connection, key enrollment, reading vehicle state. <code>ACCESS_FINE_LOCATION</code> — only so Android 12+ does not filter beacon-style BLE advertisements from the vehicle; location coordinates are not read, stored, or transmitted. A wrap image you pick is previewed on the device and uploaded as a PNG only when you tap "Post to gallery". <strong>Development-channel only:</strong> <code>REQUEST_INSTALL_PACKAGES</code>, used for the in-app self-update of development builds, is <strong>not included in the Play Store build</strong>.</p>
+
+<h2>11. Retention and Deletion</h2>
+<ul>
+<li><strong>Device data</strong> stays on your device; the developer holds no copy. Delete it via <strong>Settings &gt; Apps &gt; T Rank &gt; Storage &gt; Clear data</strong> (or uninstall); this removes app-private storage, WebView storage, and Android Keystore keys. Export a backup code first if you want to keep your records.</li>
+<li><strong>Server data (anonymous account)</strong> is kept until you delete it. In the app, go to the <strong>Settings tab &gt; "커뮤니티·랭킹 계정/데이터 삭제" (Delete community/ranking account and data)</strong>. The app calls <code>DELETE /v1/me</code> and the server immediately deletes, in one step, <strong>your anonymous account, ranking entries, posts, comments (including other people's comments on your posts), wraps and their image files, your likes, and reports you filed or that target your content</strong>. The device token is removed only after the server confirms deletion. This cannot be undone.</li>
+<li><strong>Email request:</strong> if you already uninstalled the app or changed phones and no longer have the token, email <a href="mailto:kgy5612@gmail.com">kgy5612@gmail.com</a> with your <strong>nickname, approximate time of posting/submission, and a short description of the content</strong>, and the developer will verify it against server records and delete that anonymous account and its data.</li>
+<li>You can revoke the Tesla account connection in Tesla's third-party app permissions at any time.</li>
+</ul>
+
+<h2>12. Children and Changes</h2>
+<p>The app is not directed to children under 14. Changes will be posted on this page with a new effective date.</p>
+
+<p class="small">Tesla, Model Y, and related marks are the property of Tesla, Inc. This app is not affiliated with, sponsored by, or endorsed by Tesla.</p>
+</div>
+</body>
+</html>
